@@ -1,0 +1,72 @@
+---
+title: "Sharing AI Context Across Teams Without Local Silos"
+seoTitle: "Sharing AI Context Across Teams Without Local Silos | Quentin Rospars"
+description: "How a shared Google Drive folder with CLAUDE.md and Vertex AI governance helps teams stop rebuilding AI context on individual laptops."
+publishedAt: 2026-08-25
+disciplines:
+  - aiAgents
+  - dataStrategy
+tags:
+  - AI workflows
+  - Vertex AI
+  - Team context
+  - Data governance
+cover: "../../assets/work/blog/shared-ai-context-for-teams/cover.jpg"
+coverAlt: "Minimal editorial illustration of connected folders and shared notes converging on warm paper."
+draft: false
+keyTakeaways:
+  - "Running Claude through Google Cloud Vertex AI keeps billing, IAM permissions, and DPA terms inside one existing cloud boundary."
+  - "Local-only Claude Desktop projects create context silos where each person maintains slightly different instructions and definitions."
+  - "Mounting a shared Google Drive folder with a root CLAUDE.md and team subfolders lets everyone read and update the same working context."
+faq:
+  - question: "Why run Claude models through Vertex AI instead of separate vendor accounts?"
+    answer: "Organizations already on Google Cloud can keep model access under their existing Data Processing Addendum, IAM access controls, and consolidated billing rather than negotiating a separate procurement path."
+  - question: "How do you share Claude Desktop project context across a team?"
+    answer: "Point each team member's desktop project to a mounted shared Google Drive folder containing a root CLAUDE.md file and clear domain subfolders, so updates sync across laptops without manual copying."
+  - question: "What belongs in a root CLAUDE.md file for a multidisciplinary team?"
+    answer: "Keep it focused on shared vocabulary, writing and formatting rules, privacy boundaries, and pointers to domain subfolders rather than dumping every project document into one file."
+---
+import ProjectImage from '../../components/work/ProjectImage.astro';
+import sharedContextImage from '../../assets/work/blog/shared-ai-context-for-teams/shared-context-structure.png';
+
+When teams start using AI assistants in daily work, the first bottleneck is rarely model quality. It is the quiet duplication that happens on individual laptops. One analyst writes a careful set of metric definitions in a local project, a designer stores tone guidelines in another folder, and a product manager re-explains the same domain context from scratch every Monday morning.
+
+After a hands-on Google and Anthropic workshop, two practical patterns stood out to me for solving both the governance side and the everyday workflow side of this problem.
+
+## Keeping model access inside one cloud boundary
+
+For organizations already running on Google Cloud, procurement and compliance often slow AI adoption down more than the technology itself. Adding a separate AI vendor means another contract, another Data Processing Addendum (DPA), and another place to manage user permissions.
+
+Accessing Claude models through Vertex AI avoids most of that overhead. Because the models sit inside Google Cloud, access stays governed by existing IAM roles, billing rolls into the same cloud account, and data handling falls under the organization's existing DPA. For teams trying to move from ad-hoc personal accounts to something a security reviewer can sign off on, keeping governance in one place removes a major blocker.
+
+## The hidden cost of local-only desktop projects
+
+Even after model access is sorted out, a second friction appears in daily use. Tools like Claude Desktop make it easy to create a local project folder with custom instructions and reference files. That works well for solo work, but it breaks down quickly in a team.
+
+When project context lives only on local drives, knowledge drifts. Two people asking the same question about conversion definitions or research synthesis get different answers because their local reference files were updated weeks apart. Onboarding a new colleague turns into zipping up prompt notes and sending them over chat.
+
+## Linking Claude Desktop to a shared Google Drive
+
+A simple structural fix is to move project context out of personal folders and into a shared Google Drive mounted on each team member's machine. Instead of maintaining separate local copies, everyone points their desktop project to the same synced directory.
+
+<ProjectImage
+  src={sharedContextImage}
+  alt="Diagram contrasting isolated local laptop folders with a shared Google Drive structure anchored by a root CLAUDE.md file and subfolders for Product and UX, Data and KPIs, and Engineering."
+  caption="Anchoring a shared Drive with a root CLAUDE.md keeps team conventions consistent while letting each discipline maintain its own subfolders."
+/>
+
+The structure works best when it stays lightweight:
+
+1. **A root `CLAUDE.md` file.** This holds only what everyone needs: shared glossary terms, plain-language rules, confidentiality boundaries (such as never pasting client-identifying data), and a short map of where domain files live.
+2. **Team and domain subfolders.** Product and UX keep research summaries and journey specs in one folder; data and analytics keep metric schemas and SQL definitions in another; engineering keeps architecture notes and review checklists in a third.
+3. **Clear ownership.** When a metric definition or research finding changes, the owner updates the file in Drive once, and every connected project picks up the change on the next session.
+
+## Guardrails that keep shared context useful
+
+Shared folders can turn noisy if people treat them like a dumping ground. A few habits keep the setup reliable:
+
+- **Keep the root file short.** If `CLAUDE.md` grows into a twenty-page manual, instructions start competing with each other and quality drops.
+- **Separate public patterns from sensitive data.** Shared context should hold definitions, templates, and anonymized examples, not raw customer exports or private credentials.
+- **Review changes like documentation.** A quick weekly check on what was added to the Drive keeps stale assumptions from quietly steering future drafts.
+
+None of this requires building a custom internal platform. By pairing Vertex AI's existing cloud governance with a disciplined shared Drive structure, teams can stop reinventing context per person and spend their energy on the actual decisions in front of them.
