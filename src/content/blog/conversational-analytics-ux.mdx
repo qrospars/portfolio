@@ -1,0 +1,59 @@
+---
+title: "Conversational Analytics Succeeds on UX and User Trust"
+seoTitle: "Conversational Analytics Succeeds on UX and User Trust | Quentin Rospars"
+description: "Why conversational analytics and NL2SQL tools succeed or fail on interface transparency, shared metric definitions, and human judgment."
+publishedAt: 2026-04-14
+disciplines:
+  - dataStrategy
+  - productUx
+  - userResearch
+tags:
+  - Conversational analytics
+  - NL2SQL
+  - Data strategy
+  - UX trust
+cover: "../../assets/work/blog/conversational-analytics-ux/cover.jpg"
+coverAlt: "Editorial illustration representing conversational analytics and structured data queries."
+draft: false
+keyTakeaways:
+  - "Generating SQL from natural language is no longer the main bottleneck; helping people trust and verify the answer is."
+  - "Showing the underlying query, filters, and assumptions lets users challenge an interpretation before acting on it."
+  - "A shared semantic layer keeps conversational tools aligned with the definitions teams already rely on."
+faq:
+  - question: "Why do users hesitate to trust conversational analytics tools?"
+    answer: "A plain-language answer without visible filters, date ranges, or metric definitions forces the reader to guess how the number was calculated."
+  - question: "What makes NL2SQL interfaces more reliable in practice?"
+    answer: "Connecting the model to a governed semantic layer, displaying the generated SQL and assumptions alongside the chart, and keeping a human in charge of the final decision."
+---
+import ProjectImage from '../../components/work/ProjectImage.astro';
+import trustLoopImage from '../../assets/work/blog/conversational-analytics-ux/nl2sql-trust-loop.png';
+
+Natural-language analytics has crossed an important threshold. Models can now read messy schemas, join multiple tables, and return working SQL in seconds. Yet when teams put a chat box in front of a warehouse, adoption often stalls after the first week of curiosity.
+
+The gap is rarely raw query syntax. It is whether a decision maker feels safe repeating a number in a meeting when they cannot see how the system arrived at it.
+
+## Why technical capability is only half the problem
+
+Even on the engineering side, real enterprise databases remain hard. The [Spider 2.0 benchmark](https://arxiv.org/abs/2411.07763) showed how sharply accuracy drops when queries move from clean academic tables to multi-dialect enterprise schemas with nested columns and external documentation. Similarly, CIDR's paper *"NL2SQL is a solved problem... Not!"* pointed out that real-world ambiguity, schema scale, and business logic still trip up automated translation.
+
+From a UX perspective, that ambiguity is the heart of the design challenge. When someone asks for "active customers last quarter," they rarely define whether "active" means logged in, billed, or retained after refunds. If an assistant silently picks one definition and prints a confident chart, it hides a judgment call behind a conversational tone.
+
+<ProjectImage
+  src={trustLoopImage}
+  alt="Four-stage diagram of the NL2SQL trust loop: a business question passes through a shared semantic layer, surfaces visible SQL and assumptions, and supports a human decision with an iterative refinement loop."
+  caption="Trust comes from making the semantic definitions and SQL assumptions visible enough to challenge."
+/>
+
+## Designing for challengeable answers
+
+In my own data and product work, I have found that users trust conversational tools most when the interface treats an answer as a draft interpretation rather than an oracle.
+
+Three interface habits make a measurable difference:
+
+1. **Show the reasoning and the SQL.** Even non-technical stakeholders appreciate a readable summary of the filters, date grain, and exclusions applied, with a toggle to inspect the exact SQL.
+2. **Let people challenge the interpretation.** Follow-up chips or inline controls to switch a date range, swap a metric definition, or exclude outliers turn a dead-end chat reply into an analytical conversation.
+3. **Anchor to a shared semantic layer.** When metric logic lives in one governed layer instead of ad-hoc prompts, the chat interface and the executive dashboard agree on the same numbers.
+
+## Keeping the human as the decision maker
+
+Conversational analytics works best when it speeds up exploration while keeping accountability with the person reading the result. The goal is not to remove analysts or skip verification. It is to shorten the distance between a question and a number you can actually defend.

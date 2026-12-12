@@ -1,0 +1,53 @@
+---
+title: "Short AI Editing Workflows Outlast Long Delegation Chains"
+seoTitle: "Short AI Editing Workflows Outlast Long Delegation Chains | Quentin Rospars"
+description: "Why long multi-turn AI editing chains silently corrupt documents, and how short human-reviewed loops protect quality."
+publishedAt: 2026-06-09
+disciplines:
+  - aiAgents
+  - productUx
+tags:
+  - AI workflows
+  - Document editing
+  - Human in the loop
+  - AI agents
+cover: "../../assets/work/blog/short-ai-editing-workflows/cover.png"
+coverAlt: "Side-by-side diagram contrasting a 3-step human-reviewed editing loop against a 20+ turn unreviewed AI editing chain."
+draft: false
+keyTakeaways:
+  - "Long sequential AI editing chains degrade document integrity steadily over turns, even with capable models and agentic tools."
+  - "Research on DELEGATE-52 found roughly 25% corruption at 20 turns for top models and 50% on average across 19 models."
+  - "Short, scoped editing loops with explicit human checkpoints keep documents accurate and predictable."
+faq:
+  - question: "Why do AI models corrupt documents over long editing sessions?"
+    answer: "Each sequential edit introduces small risks of dropped constraints, unintended rewrites, or structural drift, and those errors compound monotonically when turns stack without reset or review."
+  - question: "Do agentic file-editing tools eliminate document corruption?"
+    answer: "In the DELEGATE-52 study, giving models agentic tools did not prevent silent degradation over long multi-turn delegation chains."
+---
+
+When teams start using AI for specs, reports, or content, the natural instinct is to keep everything inside one long conversation. You paste a draft, ask for a structural pass, then a tone pass, then three more tweaks, assuming the model is building on a clean slate each time.
+
+In practice, long editing chains are one of the fastest ways to introduce silent errors into a document. A paragraph disappears, a constraint gets softened, or an earlier figure shifts slightly while you are focused on the latest instruction.
+
+## What multi-turn delegation research shows
+
+This pattern is not just anecdotal. In the Microsoft Research study *LLMs Corrupt Your Documents When You Delegate* (DELEGATE-52) by Philippe Laban, Tobias Schnabel, and Jennifer Neville, researchers tested how well models preserve document integrity across repeated editing turns.
+
+Their findings are a useful reality check for anyone designing AI workflows:
+
+- Even among top models, roughly 25% of documents suffered corruption by 20 turns.
+- Across the 19 models evaluated, the average corruption rate reached 50% at 20 turns.
+- Quality degraded monotonically as sessions stretched toward 100 turns.
+- Equipping models with agentic tools did not fix the underlying decay.
+
+The takeaway is clear. The longer an unreviewed editing chain runs, the more likely the model is to drift away from the parts of the document you thought were already settled.
+
+## Designing shorter, safer editing loops
+
+In my own work, I treat long back-and-forth editing threads as a workflow smell. When a task matters, I prefer short, bounded loops over open-ended delegation:
+
+1. **Scope each edit narrowly.** Ask for a change to one section or one concrete criterion rather than rewriting a whole file repeatedly in one thread.
+2. **Keep human review checkpoints.** Inspect diffs between steps before stacking the next instruction, so errors cannot compound invisibly.
+3. **Define clear loop boundaries.** Start a fresh session with the verified artifact instead of carrying 30 turns of stale conversation history forward.
+
+Shorter loops feel slightly slower in the first five minutes, because you pause to review. Over a full document or codebase, they save the hours usually spent hunting down quiet regressions later.
