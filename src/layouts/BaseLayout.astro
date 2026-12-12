@@ -3,6 +3,7 @@ import { Font } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
 import Header from '@/components/navigation/Header.astro';
 import Footer from '@/components/navigation/Footer.astro';
+import CookieBanner from '@/components/navigation/CookieBanner.astro';
 import { PROFILE } from '@/config/profile';
 import { SEO } from '@/config/seo';
 import '@/styles/global.css';
@@ -87,27 +88,6 @@ const rssHref = new URL(`${baseRoot}rss.xml`, Astro.site);
     <Font cssVariable="--font-body" />
     <Font cssVariable="--font-mono" />
     <title>{title}</title>
-    {gaMeasurementId && (
-      <>
-        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}></script>
-        <script is:inline define:vars={{ gaMeasurementId }}>
-          window.dataLayer = window.dataLayer || [];
-          function gtag() {
-            dataLayer.push(arguments);
-          }
-          window.gtag = window.gtag || gtag;
-          gtag('js', new Date());
-          gtag('config', gaMeasurementId, { send_page_view: false });
-          document.addEventListener('astro:page-load', () => {
-            gtag('event', 'page_view', {
-              page_location: window.location.href,
-              page_path: window.location.pathname + window.location.search,
-              page_title: document.title,
-            });
-          });
-        </script>
-      </>
-    )}
     <ClientRouter />
   </head>
   <body>
@@ -117,6 +97,7 @@ const rssHref = new URL(`${baseRoot}rss.xml`, Astro.site);
       <slot />
     </main>
     <Footer />
+    {gaMeasurementId && <CookieBanner gaMeasurementId={gaMeasurementId} />}
     <script>
       function initializeReveals() {
         const elements = [...document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-reveal-ready])')];

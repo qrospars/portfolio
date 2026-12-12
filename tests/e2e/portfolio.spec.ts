@@ -17,7 +17,7 @@ test.describe('portfolio', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Selected work' })).toBeVisible();
     await expect(page.locator('[data-path-timeline]')).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 2, name: 'A path, not a ladder.' })).toBeVisible();
-    await expect(page.locator('[data-event-dot]')).toHaveCount(16);
+    await expect(page.locator('[data-event-dot]')).toHaveCount(17);
     await expect(page.locator('[data-path-lane-label]')).toHaveCount(10);
   });
 
@@ -222,7 +222,7 @@ test.describe('portfolio', () => {
     await expect(page.getByRole('link', { name: /Maritime Traffic Tool/ })).toBeVisible();
     await page.goto('/portfolio/');
     await expect(page.getByRole('heading', { level: 2, name: 'A path, not a ladder.' })).toBeVisible();
-    await expect(page.locator('[data-vertical-panel]')).toHaveCount(16);
+    await expect(page.locator('[data-vertical-panel]')).toHaveCount(17);
     await expect(page.locator('[data-vertical-event]').filter({ hasText: 'Designs & Concept Art' })).toBeVisible();
     await context.close();
   });
@@ -242,5 +242,27 @@ test.describe('portfolio', () => {
     await expect(page.locator('[data-rivers-canvas]')).not.toHaveCSS('background-image', 'none');
     await expect(page.locator('[data-path-stage]')).toBeHidden();
     await expect(page.locator('[data-vertical-panel]:visible')).toHaveCount(1);
+  });
+
+  test('gates GA4 analytics behind explicit EU cookie consent and allows changing preferences', async ({ page }) => {
+    await page.route('https://www.googletagmanager.com/**', (route) => route.abort());
+    await page.goto('/portfolio/');
+
+    const banner = page.locator('[data-cookie-banner]');
+    await expect(banner).toBeVisible();
+    await expect(page.locator('script[src*="googletagmanager.com/gtag/js"]')).toHaveCount(0);
+
+    await banner.getByRole('button', { name: 'Decline' }).click();
+    await expect(banner).toBeHidden();
+    await expect(page.locator('script[src*="googletagmanager.com/gtag/js"]')).toHaveCount(0);
+
+    await page.reload();
+    await expect(banner).toBeHidden();
+
+    await page.getByRole('button', { name: 'Cookies' }).click();
+    await expect(banner).toBeVisible();
+    await banner.getByRole('button', { name: 'Accept' }).click();
+    await expect(banner).toBeHidden();
+    await expect(page.locator('script[src*="googletagmanager.com/gtag/js"]')).toHaveCount(1);
   });
 });

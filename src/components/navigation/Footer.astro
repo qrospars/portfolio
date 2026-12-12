@@ -15,6 +15,7 @@ import { withBase } from '@/lib/urls';
         <a href="https://www.instagram.com/quentin_rsprs/" rel="noreferrer" target="_blank">Instagram</a>
         <a href="https://github.com/qrospars" rel="noreferrer" target="_blank">GitHub</a>
         <a href={withBase('/blog/')}>Blog</a>
+        <button type="button" class="site-footer__cookie-button" data-cookie-settings>Cookies</button>
         <a href={withBase('/')}>Top ↑</a>
       </nav>
     </div>
@@ -68,8 +69,23 @@ import { withBase } from '@/lib/urls';
     gap: var(--space-5);
   }
 
-  .site-footer__bottom a {
+  .site-footer__bottom a,
+  .site-footer__cookie-button {
     font-size: var(--step--1);
+  }
+
+  .site-footer__cookie-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .site-footer__cookie-button:hover {
+    color: var(--color-coral-soft);
   }
 
   @media (max-width: 42rem) {

@@ -1,0 +1,237 @@
+---
+interface Props {
+  gaMeasurementId: string;
+}
+
+const { gaMeasurementId } = Astro.props;
+---
+
+<aside
+  class="cookie-banner"
+  role="region"
+  aria-label="Cookie consent"
+  data-cookie-banner
+  data-ga-id={gaMeasurementId}
+  hidden
+>
+  <p class="eyebrow eyebrow--accent cookie-banner__eyebrow">Cookies</p>
+  <p class="cookie-banner__copy">
+    This site uses Google Analytics cookies to understand visits and improve the portfolio. No advertising cookies are used.
+  </p>
+  <div class="cookie-banner__actions">
+    <button type="button" class="cookie-banner__button" data-cookie-decline>
+      Decline
+    </button>
+    <button type="button" class="cookie-banner__button" data-cookie-accept>
+      Accept
+    </button>
+  </div>
+</aside>
+
+<script>
+  const CONSENT_KEY = 'portfolio-cookie-consent';
+  let gaLoaded = false;
+  let pageLoadBound = false;
+
+  function loadGa4(measurementId: string) {
+    if (!measurementId) return;
+    (window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] = false;
+
+    if (!gaLoaded) {
+      gaLoaded = true;
+      const w = window as unknown as {
+        dataLayer?: unknown[];
+        gtag?: (...args: unknown[]) => void;
+      };
+      w.dataLayer = w.dataLayer || [];
+      const gtag =
+        w.gtag ||
+        function (...args: unknown[]) {
+          w.dataLayer?.push(args);
+        };
+      w.gtag = gtag;
+
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+      document.head.appendChild(script);
+
+      gtag('js', new Date());
+      gtag('config', measurementId, { send_page_view: false });
+    }
+
+    const sendPageView = () => {
+      const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+      w.gtag?.('event', 'page_view', {
+        page_location: window.location.href,
+        page_path: window.location.pathname + window.location.search,
+        page_title: document.title,
+      });
+    };
+
+    sendPageView();
+
+    if (!pageLoadBound) {
+      pageLoadBound = true;
+      document.addEventListener('astro:page-load', () => {
+        if (localStorage.getItem(CONSENT_KEY) === 'granted') {
+          sendPageView();
+        }
+      });
+    }
+  }
+
+  function disableGa4(measurementId: string) {
+    if (!measurementId) return;
+    (window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] = true;
+    const cookies = document.cookie.split(';');
+    for (const raw of cookies) {
+      const name = raw.split('=')[0]?.trim();
+      if (name && (name === '_ga' || name.startsWith('_ga_') || name === '_gid')) {
+        document.cookie = `${name}=; Max-Age=0; path=/`;
+      }
+    }
+  }
+
+  function initCookieBanner() {
+    const banner = document.querySelector<HTMLElement>('[data-cookie-banner]');
+    if (!banner) return;
+    const measurementId = banner.dataset.gaId ?? '';
+
+    const stored = (() => {
+      try {
+        return localStorage.getItem(CONSENT_KEY);
+      } catch {
+        return null;
+      }
+    })();
+
+    if (stored === 'granted') {
+      banner.hidden = true;
+      loadGa4(measurementId);
+    } else if (stored === 'denied') {
+      banner.hidden = true;
+      disableGa4(measurementId);
+    } else {
+      banner.hidden = false;
+    }
+
+    if (banner.dataset.bound !== 'true') {
+      banner.dataset.bound = 'true';
+      const acceptBtn = banner.querySelector<HTMLButtonElement>('[data-cookie-accept]');
+      const declineBtn = banner.querySelector<HTMLButtonElement>('[data-cookie-decline]');
+
+      acceptBtn?.addEventListener('click', () => {
+        try {
+          localStorage.setItem(CONSENT_KEY, 'granted');
+        } catch {
+          // Ignore storage errors in restricted contexts.
+        }
+        banner.hidden = true;
+        loadGa4(measurementId);
+      });
+
+      declineBtn?.addEventListener('click', () => {
+        try {
+          localStorage.setItem(CONSENT_KEY, 'denied');
+        } catch {
+          // Ignore storage errors in restricted contexts.
+        }
+        banner.hidden = true;
+        disableGa4(measurementId);
+      });
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-cookie-settings]').forEach((trigger) => {
+      if (trigger.dataset.bound === 'true') return;
+      trigger.dataset.bound = 'true';
+      trigger.addEventListener('click', () => {
+        banner.hidden = false;
+        banner.querySelector<HTMLButtonElement>('[data-cookie-decline]')?.focus();
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initCookieBanner);
+  initCookieBanner();
+</script>
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    z-index: var(--z-header);
+    right: var(--gutter);
+    bottom: var(--space-5);
+    display: grid;
+    gap: var(--space-3);
+    width: min(25rem, calc(100vw - 2 * var(--gutter)));
+    padding: var(--space-5);
+    border: var(--border-thin) solid var(--color-line);
+    border-radius: 0;
+    background: var(--color-surface);
+    color: var(--text-primary);
+    box-shadow: 0 10px 30px rgb(24 24 23 / 0.08);
+  }
+
+  .cookie-banner[hidden] {
+    display: none;
+  }
+
+  .cookie-banner__eyebrow {
+    margin: 0;
+  }
+
+  .cookie-banner__copy {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+
+  .cookie-banner__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-1);
+  }
+
+  .cookie-banner__button {
+    min-height: 2.5rem;
+    padding: 0.55rem 0.9rem;
+    border: var(--border-thin) solid var(--color-ink);
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-mono-stack);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .cookie-banner__button:hover {
+    border-color: var(--color-coral);
+    background: var(--color-paper-deep);
+    color: var(--color-coral);
+  }
+
+  @media (max-width: 42rem) {
+    .cookie-banner {
+      right: var(--gutter);
+      left: var(--gutter);
+      bottom: var(--space-4);
+      width: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cookie-banner__button {
+      transition: none;
+    }
+  }
+</style>
