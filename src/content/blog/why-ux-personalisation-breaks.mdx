@@ -1,0 +1,73 @@
+---
+title: "Why UX Personalisation Breaks When Teams Chase Every Segment"
+seoTitle: "Why UX Personalisation Breaks When Teams Chase Every Segment | Quentin Rospars"
+description: "Why conversion rates can drop when personalisation feels like a sales tactic, and how experience-driven personalisation builds trust instead."
+publishedAt: 2026-12-12
+disciplines:
+  - productUx
+  - userResearch
+  - dataStrategy
+tags:
+  - UX personalisation
+  - Conversion rate
+  - User research
+  - AI
+cover: "../../assets/work/blog/why-ux-personalisation-breaks/cover.jpg"
+coverAlt: "Editorial illustration of a segmented interface and diverging paths on warm paper."
+draft: false
+keyTakeaways:
+  - "Conversion rates can drop when people notice that personalisation is designed to push a sale rather than help them."
+  - "Research on the personalisation paradox and psychological reactance shows why covert targeting triggers pushback."
+  - "Experience-driven personalisation works when it improves product selection, surfaces the right information at the right time, and reduces interface noise."
+faq:
+  - question: "Why can UX personalisation lower conversion rates?"
+    answer: "When visitors recognize covert tracking or feel steered toward a purchase, perceived vulnerability and psychological reactance increase, which reduces trust and click-through or conversion rates."
+  - question: "What is the difference between selling-driven and experience-driven personalisation?"
+    answer: "Selling-driven personalisation optimizes for short-term persuasion using urgency or aggressive targeting. Experience-driven personalisation uses context to make selection, navigation, and timing easier for the visitor."
+  - question: "When should a team choose customization instead of automatic personalisation?"
+    answer: "Choose explicit customization when users want direct control over filters, preferences, or saved settings, and when automatic inference would feel opaque or unpredictable."
+---
+import ProjectImage from '../../components/work/ProjectImage.astro';
+import intentMapImage from '../../assets/work/blog/why-ux-personalisation-breaks/personalisation-intent-map.png';
+
+Most personalisation roadmaps begin with a clean promise: show the right message to the right segment, and conversion will follow. In practice, I have seen teams spend months wiring up customer data platforms, segment rules, and AI recommendations, only to watch engagement flatten or conversion drop.
+
+The failure rarely comes from the data pipeline. It comes from what the visitor perceives the system is trying to do.
+
+People are sharp at reading intent in an interface. When a page shifts to help them finish a task faster, it feels natural. When it shifts to steer them toward a higher-margin bundle or an artificial countdown, the same data-driven adaptation starts to feel like pressure.
+
+## When personalisation triggers pushback
+
+Two well-documented effects explain why conversion rate can fall when personalisation gets too aggressive.
+
+First, in their 2015 study [*Unraveling the Personalization Paradox*](https://doi.org/10.1016/j.jretai.2014.09.005) in the *Journal of Retailing*, Aguirre, Mahr, Grewal, de Ruyter, and Wetzels showed that highly tailored messages can actually reduce click-through and conversion when visitors realize data was collected covertly. The mechanism is straightforward: unexpected precision creates a sense of vulnerability, and that vulnerability outweighs the relevance of the offer.
+
+Second, Jack Brehm's Psychological Reactance Theory (1966) describes what happens when people feel their freedom of choice is being narrowed. If a site over-curates what you see, hides alternatives, or wraps every recommendation in urgency, visitors sense that their autonomy is being steered. Some ignore the prompt. Others leave the site altogether.
+
+That is why chasing finer and finer segments often backfires. More rules and sharper targeting do not automatically produce more trust. If the underlying goal is purely to sell, making the system smarter only makes the persuasion more obvious.
+
+<ProjectImage
+  src={intentMapImage}
+  alt="Side-by-side diagram comparing selling-driven personalisation, where covert tracking and pushy targeting cause psychological reactance and lower conversion, against experience-driven personalisation, where clear context and helpful timing build trust."
+  caption="Intent shapes how people interpret adaptation: steering triggers reactance, while reducing friction builds confidence."
+/>
+
+## Using data to serve the experience
+
+Experience-driven personalisation starts from a different question. Instead of asking how to persuade a segment, I prefer to ask where a visitor is spending unnecessary effort.
+
+In practice, that usually comes down to three concrete jobs:
+
+1. **Better product selection.** Narrowing a large catalogue based on stated context, compatible accessories, or past compatibility constraints saves people from reading twenty irrelevant specifications.
+2. **Bringing the right information at the right time.** Surfacing sizing guidance, delivery cut-off details, or technical prerequisites at the exact moment a decision happens removes hesitation without adding clutter.
+3. **Cutting interface noise.** Hiding steps, banners, or onboarding prompts that a returning user has already completed keeps the page calm and legible.
+
+None of these rely on tricking someone into a click. They treat user data as a way to remove friction, not as leverage.
+
+## Transparency, AI, and knowing when not to personalise
+
+As AI models make it cheaper to generate tailored copy, dynamic layouts, and conversational product pickers, the temptation to personalise everything grows stronger. The risk is building an interface that shifts constantly without a clear mental model.
+
+As [Nielsen Norman Group](https://www.nngroup.com/articles/customization-personalization/) notes in its distinction between personalisation and customization, users need to understand why something appears and still feel in control of their path. Sometimes explicit customization, such as clear filters, saved preferences, or an honest comparison table, outperforms automatic inference because the user knows exactly what rule is running.
+
+My own rule of thumb is simple. Before shipping any personalised component, ask what a user would think if they could see the rule behind it. If explaining the rule out loud sounds helpful, it will probably age well. If explaining it sounds manipulative, no amount of segmentation or AI will save it.
