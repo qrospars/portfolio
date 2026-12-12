@@ -15,7 +15,26 @@ export const SEO = {
     'https://www.instagram.com/quentin_rsprs/',
     'https://github.com/qrospars',
   ],
+  targetTopics: [
+    'Artificial intelligence',
+    'Applied AI tooling',
+    'UX personalisation',
+    'UX personalization',
+    'Personalisation strategy',
+    'UX optimisation',
+    'Product craft',
+    'Data activation',
+    'Customer data platforms',
+    'Creative technology',
+  ],
 } as const;
+
+const KNOWS_ABOUT = [
+  ...new Set([
+    ...Object.values(DISCIPLINES).map((discipline) => discipline.label),
+    ...SEO.targetTopics,
+  ]),
+];
 
 export function buildWebSiteJsonLd(siteUrl: string): Record<string, unknown> {
   return {
@@ -25,6 +44,15 @@ export function buildWebSiteJsonLd(siteUrl: string): Record<string, unknown> {
     url: siteUrl,
     description: PROFILE.defaultDescription,
     inLanguage: 'en',
+    keywords: KNOWS_ABOUT.join(', '),
+    about: [
+      'Artificial intelligence',
+      'UX personalisation',
+      'UX personalization',
+      'Product & UX',
+      'Data strategy',
+      'User research',
+    ],
     author: {
       '@type': 'Person',
       name: SEO.authorName,
@@ -40,7 +68,11 @@ export function buildPersonJsonLd(siteUrl: string, imageUrl?: string): Record<st
     name: SEO.authorName,
     url: siteUrl,
     description: PROFILE.defaultDescription,
-    knowsAbout: Object.values(DISCIPLINES).map((discipline) => discipline.label),
+    homeLocation: {
+      '@type': 'Place',
+      name: 'Copenhagen',
+    },
+    knowsAbout: KNOWS_ABOUT,
     sameAs: [...SEO.sameAs],
     ...(imageUrl ? { image: imageUrl } : {}),
   };

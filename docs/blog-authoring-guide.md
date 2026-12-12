@@ -14,6 +14,16 @@ This guide governs all blog posts in `src/content/blog/`. It extends [`docs/port
   - Never invent facts, metrics, dates, client names, or outcomes. Ask Quentin for missing inputs before drafting.
 - **Confidentiality:** Describe commercial clients by sector unless Quentin explicitly approves naming them. Never publish budgets, pricing, internal person names, or confidential implementation details.
 
+## Target SEO topics and content pillars
+
+Future posts should naturally connect to Quentin's verified practice areas (using plain language, never keyword stuffing):
+
+- **AI and applied AI tooling:** AI agents, internal AI tools, practical LLM workflows, and how teams adopt AI without losing clarity.
+- **UX personalisation / UX personalization and CRO:** Personalisation strategy, UX optimisation, experimentation, and connecting user needs to commercial outcomes.
+- **Product and user research:** Product craft, discovery, HCI/user research, and translating research into product decisions.
+- **Data strategy and activation:** Customer data platforms (CDPs), data foundations, KPI frameworks, and connected reporting.
+- **Creative technology and visual craft:** Data visualization, generative art, and expressive web engineering.
+
 ## Frontmatter schema
 
 Files live in `src/content/blog/<slug>.mdx` (or `.md`). The `<slug>` becomes the public URL `/portfolio/blog/<slug>/`.

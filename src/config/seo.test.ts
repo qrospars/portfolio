@@ -15,12 +15,19 @@ describe('seo structured data builders', () => {
     expect(website['@type']).toBe('WebSite');
     expect(website.url).toBe(siteUrl);
     expect(website.inLanguage).toBe('en');
+    expect(website.keywords).toContain('Artificial intelligence');
+    expect(website.keywords).toContain('UX personalisation');
+    expect(website.about).toContain('UX personalization');
 
     const person = buildPersonJsonLd(siteUrl, 'https://qrospars.github.io/portfolio/_astro/portrait.webp');
     expect(person['@type']).toBe('Person');
     expect(person.name).toBe('Quentin Rospars');
+    expect(person.homeLocation).toEqual({ '@type': 'Place', name: 'Copenhagen' });
     expect(person.knowsAbout).toContain('User research');
     expect(person.knowsAbout).toContain('AI agents');
+    expect(person.knowsAbout).toContain('Artificial intelligence');
+    expect(person.knowsAbout).toContain('UX personalisation');
+    expect(person.knowsAbout).toContain('UX personalization');
     expect(person.sameAs).toHaveLength(3);
     expect(person.image).toBe('https://qrospars.github.io/portfolio/_astro/portrait.webp');
   });
