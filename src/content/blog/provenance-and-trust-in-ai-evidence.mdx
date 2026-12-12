@@ -12,8 +12,8 @@ tags:
   - C2PA
   - Evidence
   - Trust
-cover: "../../assets/work/blog/provenance-and-trust-in-ai-evidence/cover.png"
-coverAlt: "Four-step diagram showing a verifiable evidence chain: Claim, Source, Cryptographic provenance (C2PA), and Verifiable review."
+cover: "../../assets/work/blog/provenance-and-trust-in-ai-evidence/cover.jpg"
+coverAlt: "Editorial illustration representing provenance, verification, and separating authentic evidence from synthetic media."
 draft: false
 keyTakeaways:
   - "When synthetic screenshots, charts, and videos take minutes to generate, unverified real evidence also loses credibility."
@@ -25,25 +25,54 @@ faq:
   - question: "What is C2PA and how does it help?"
     answer: "The Coalition for Content Provenance and Authenticity (C2PA) provides an open technical standard for signing Content Credentials that record where media originated and how it was edited."
 ---
+import ProjectImage from '../../components/work/ProjectImage.astro';
+import erosionLoopImage from '../../assets/work/blog/provenance-and-trust-in-ai-evidence/evidence-erosion-loop.png';
+import c2paFlowImage from '../../assets/work/blog/provenance-and-trust-in-ai-evidence/c2pa-provenance-flow.png';
 
-Screenshots, charts, and short clips used to carry an implicit baseline of trust. Showing a photo of an interface or a recording of an event was usually enough to anchor a claim.
+For a long time, a screenshot, a clean chart, or a short phone video carried an implicit baseline of trust. Seeing an artifact was usually enough to believe that someone had captured a real interface, a real dataset, or a real moment.
 
-That baseline is gone. Today, anyone can fabricate a plausible screenshot, a polished chart, or a convincing video in minutes. The uncomfortable side effect is that real evidence loses value at the same time, because a skeptical reader has no easy way to tell a genuine record apart from a generated one.
+That baseline has quietly collapsed. Anyone can now generate a plausible product screenshot, a polished data visualization, or a convincing video clip in minutes. The uncomfortable side effect is not just that fake claims spread faster. It is that genuine evidence loses its value at the same time, because a careful reader has no quick way to tell a real record apart from a synthetic one.
 
-## When synthetic artifacts distort public proof
+## How synthetic artifacts erode real proof
 
-Recent reporting makes this concrete. As [404 Media](https://www.404media.co/) documented in its coverage of fabricated anti-Flock clout, synthetic media can be spun up quickly to manufacture outrage or fake real-world incidents for attention. Broader industry tracking, such as the [Stanford HAI AI Index Report](https://hai.stanford.edu/ai-index), also highlights how rapidly generative media quality has outpaced everyday verification habits and incident-tracking mechanisms.
+You can see this dynamic playing out across public reporting. As [404 Media](https://www.404media.co/) documented in its reporting on fabricated anti-Flock clout, synthetic media can be produced quickly to manufacture attention or stage convincing-looking incidents that never happened. When social feeds fill with fabricated proof, audiences adapt by assuming any dramatic clip, document, or screenshot might be staged for engagement.
 
-Even in product, research, and analytics work, the risk is similar. When dashboards, user quotes, or competitive screenshots can be mocked up effortlessly, teams need stronger habits to prove that what they are presenting actually happened.
+Broader tracking from the [Stanford HAI AI Index Report](https://hai.stanford.edu/ai-index) points to the same tension: generative media quality has advanced far faster than everyday verification norms and incident-reporting standards. Once the cost of producing a convincing artifact approaches zero, the old heuristic of "I saw a screenshot of it" stops working as a filter.
+
+Even in ordinary product, research, and analytics teams, the spillover is real. When a competitor chart, a customer quote, or a UI mockup can be synthesized effortlessly, unanchored artifacts carry far less weight in a room. People hesitate to act on an observation if they cannot tell whether it came from a real user session, an exploratory prototype, or an AI-generated summary that smoothed over the rough edges.
+
+<ProjectImage
+  src={erosionLoopImage}
+  alt="Four-stage diagram of the evidence erosion loop: zero-cost fabrication floods feeds with noise, causing real proof to be discounted as probably AI and leaving default cynicism."
+  caption="When synthetic artifacts are cheap to make, unverified genuine evidence gets discounted alongside the fakes."
+/>
 
 ## Returning to a scientific evidence loop
 
-I think the most reliable response borrows directly from the scientific method: make a clear claim, show the underlying evidence, and give others enough context to challenge it.
+I think the most practical response borrows directly from the scientific method. Science never relied on trusting a pretty chart on sight. It relied on a simple, durable discipline: state a claim clearly, show the primary evidence behind it, and give other people enough information to challenge or reproduce it.
 
-In practice, that means combining social transparency with technical provenance:
+In everyday digital work, that translates into three habits that sit within any team's control:
 
-1. **Link claims to primary sources.** A chart should point back to the query, dataset, or study behind it rather than floating as an isolated image.
-2. **Disclose AI assistance plainly.** When an illustration, summary, or draft was produced with AI tools, saying so upfront preserves credibility for the verified facts around it.
-3. **Adopt cryptographic provenance where media travels.** Open standards from the [Coalition for Content Provenance and Authenticity (C2PA)](https://c2pa.org/) attach signed Content Credentials to images and video so origin and edit history remain inspectable.
+1. **Keep claims tethered to primary sources.** A chart or summary should link back to the underlying dataset, study, or query rather than floating as an isolated image. If someone wants to check a number or read the original context, the path back to the source should be obvious.
+2. **Disclose AI assistance plainly.** When an illustration, diagram, or draft benefitted from AI tools, saying so upfront removes ambiguity. Clear disclosure does not weaken real work; it protects the credibility of the verified research and facts around it by drawing a clean line between synthesis and observation.
+3. **Preserve context at capture time.** Timestamps, methodology notes, and unedited raw records give an observation weight long after a summary has been shared. Keeping the original artifact accessible makes it much easier for colleagues or readers to verify what actually happened.
 
-None of these habits eliminate bad actors on their own. Together, they raise the floor for honest work and make genuine evidence worth trusting again.
+## Cryptographic provenance as a baseline
+
+Social norms and good citations help, yet they break down the moment an image or video is downloaded and reposted out of context. Once an artifact leaves its original page, captions and links are usually stripped away. That is where technical provenance standards matter.
+
+<ProjectImage
+  src={c2paFlowImage}
+  alt="Four-stage provenance flow: an explicit claim and AI disclosure are bound to capture and primary source context, signed into a C2PA Content Credentials manifest, and opened for independent verification."
+  caption="Attaching C2PA Content Credentials to media lets origin and edit history travel with the file."
+/>
+
+Open standards from the [Coalition for Content Provenance and Authenticity (C2PA)](https://c2pa.org/) attach cryptographically signed Content Credentials directly to images, audio, and video. Instead of trying to guess after the fact whether a pixel was generated by a model, a verifier can inspect a tamper-evident manifest showing how the file was captured, which camera or software created it, and which edits occurred along the way.
+
+## What this means for everyday publishing
+
+You do not need a newsroom infrastructure to apply these principles in product, research, or personal writing. Start with what is already easy to verify: link directly to primary studies instead of paraphrasing from memory, label generated illustrations honestly, and keep raw data or working notes close to any public claim.
+
+In my own writing and case studies, I try to treat every visual and citation as something a skeptical reader should be able to trace in two clicks. If a diagram illustrates a workflow, I say so; if a claim rests on an external benchmark or report, the link goes straight to the source.
+
+Provenance will not stop every fabricated post from circulating, and not every team needs cryptographic signing for internal notes. What combining scientific transparency with standards like C2PA does is restore a fair distinction: work that wants to be trusted can carry verifiable proof of where it came from, and readers gain a concrete reason to trust real evidence again. When genuine observation is easy to audit, synthetic noise loses its leverage.

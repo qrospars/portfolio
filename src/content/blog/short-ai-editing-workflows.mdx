@@ -11,43 +11,73 @@ tags:
   - Document editing
   - Human in the loop
   - AI agents
-cover: "../../assets/work/blog/short-ai-editing-workflows/cover.png"
-coverAlt: "Side-by-side diagram contrasting a 3-step human-reviewed editing loop against a 20+ turn unreviewed AI editing chain."
+cover: "../../assets/work/blog/short-ai-editing-workflows/cover.jpg"
+coverAlt: "Editorial illustration contrasting a calm, bounded editing workflow with a fragmented multi-turn delegation chain."
 draft: false
 keyTakeaways:
   - "Long sequential AI editing chains degrade document integrity steadily over turns, even with capable models and agentic tools."
   - "Research on DELEGATE-52 found roughly 25% corruption at 20 turns for top models and 50% on average across 19 models."
-  - "Short, scoped editing loops with explicit human checkpoints keep documents accurate and predictable."
+  - "Short, scoped editing loops with explicit human checkpoints and harness boundaries keep documents accurate and predictable."
 faq:
   - question: "Why do AI models corrupt documents over long editing sessions?"
     answer: "Each sequential edit introduces small risks of dropped constraints, unintended rewrites, or structural drift, and those errors compound monotonically when turns stack without reset or review."
   - question: "Do agentic file-editing tools eliminate document corruption?"
     answer: "In the DELEGATE-52 study, giving models agentic tools did not prevent silent degradation over long multi-turn delegation chains."
 ---
+import ProjectImage from '../../components/work/ProjectImage.astro';
+import decayChartImage from '../../assets/work/blog/short-ai-editing-workflows/editing-chain-decay.png';
+import harnessLoopImage from '../../assets/work/blog/short-ai-editing-workflows/harness-loop-checkpoints.png';
 
-When teams start using AI for specs, reports, or content, the natural instinct is to keep everything inside one long conversation. You paste a draft, ask for a structural pass, then a tone pass, then three more tweaks, assuming the model is building on a clean slate each time.
+When teams start using AI for product specs, research syntheses, or documentation, the natural instinct is to keep everything inside one long, continuous conversation. You paste a draft, ask for a structural pass, then a tone pass, then five more tweaks, assuming the model is building cleanly on top of what it just produced.
 
-In practice, long editing chains are one of the fastest ways to introduce silent errors into a document. A paragraph disappears, a constraint gets softened, or an earlier figure shifts slightly while you are focused on the latest instruction.
+In practice, long editing chains are one of the fastest ways to introduce silent errors into a document. A constraint you settled ten minutes ago disappears, a number shifts slightly, or an untouched section gets quietly reworded while your attention is focused on the latest instruction.
 
 ## What multi-turn delegation research shows
 
-This pattern is not just anecdotal. In the Microsoft Research study *LLMs Corrupt Your Documents When You Delegate* (DELEGATE-52) by Philippe Laban, Tobias Schnabel, and Jennifer Neville, researchers tested how well models preserve document integrity across repeated editing turns.
+This pattern is not just anecdotal frustration. In the Microsoft Research study *LLMs Corrupt Your Documents When You Delegate* (DELEGATE-52) by Philippe Laban, Tobias Schnabel, and Jennifer Neville, researchers measured how reliably language models preserve document integrity across repeated editing turns.
 
-Their findings are a useful reality check for anyone designing AI workflows:
+The results are a sobering baseline for anyone building or using AI-assisted workflows:
 
-- Even among top models, roughly 25% of documents suffered corruption by 20 turns.
+- Even among top-performing models, roughly 25% of documents suffered corruption by 20 turns.
 - Across the 19 models evaluated, the average corruption rate reached 50% at 20 turns.
-- Quality degraded monotonically as sessions stretched toward 100 turns.
-- Equipping models with agentic tools did not fix the underlying decay.
+- Document quality degraded monotonically as editing chains stretched toward 100 turns.
+- Giving models agentic tools to manipulate files did not solve the underlying decay.
 
-The takeaway is clear. The longer an unreviewed editing chain runs, the more likely the model is to drift away from the parts of the document you thought were already settled.
+<ProjectImage
+  src={decayChartImage}
+  alt="Line chart illustrating the Microsoft Research DELEGATE-52 findings: document corruption rises monotonically from 0 to 100 turns, reaching roughly 25 percent at 20 turns for top models and 50 percent on average across 19 models."
+  caption="Longer delegation chains compound small mistakes monotonically, even with top models and agentic file tools."
+/>
 
-## Designing shorter, safer editing loops
+## Why subtle semantic corruption slips past review
 
-In my own work, I treat long back-and-forth editing threads as a workflow smell. When a task matters, I prefer short, bounded loops over open-ended delegation:
+What makes this decay dangerous in real work is that the document rarely breaks in an obvious way. The formatting stays neat, the prose still sounds confident, and the file opens without an error.
 
-1. **Scope each edit narrowly.** Ask for a change to one section or one concrete criterion rather than rewriting a whole file repeatedly in one thread.
-2. **Keep human review checkpoints.** Inspect diffs between steps before stacking the next instruction, so errors cannot compound invisibly.
-3. **Define clear loop boundaries.** Start a fresh session with the verified artifact instead of carrying 30 turns of stale conversation history forward.
+The damage is usually semantic. A caveat gets softened into a certainty, a requirement in section two contradicts a newly edited bullet in section five, or a nuanced user quote is smoothed into generic summary language. Sometimes a model tries to be helpful by harmonizing phrasing across paragraphs, and in doing so quietly removes an intentional exception or a legal boundary that mattered to the team. Because each individual turn looks locally reasonable, a quick skim after twenty rounds misses the drift completely.
 
-Shorter loops feel slightly slower in the first five minutes, because you pause to review. Over a full document or codebase, they save the hours usually spent hunting down quiet regressions later.
+Interestingly, the same research noted that Python code held up noticeably better than prose or structured reports. Code benefits from rigid syntax, linters, and automated test suites that fail loudly when a change breaks an invariant. If a model accidentally drops a return type or renames a variable in one function, the compiler or test runner flags it on the spot. Natural-language documents have no compiler. Unless a human checks the diff or the workflow enforces structural checks, silent corruption passes straight through into shared specs and published pages.
+
+## Designing shorter loops and clear harness boundaries
+
+In my own work, I treat a twenty-turn editing thread as a workflow smell. When accuracy matters, I prefer short, bounded loops with explicit checkpoints over open-ended delegation.
+
+<ProjectImage
+  src={harnessLoopImage}
+  alt="Four-step diagram of a bounded editing harness: scoped target and invariants, focused model pass, human diff review and verification gate, and a committed artifact with a fresh context reset."
+  caption="Resetting context at each human review gate keeps small editing errors from compounding across turns."
+/>
+
+Four practical habits make AI-assisted editing far more reliable:
+
+1. **Scope each pass narrowly.** Ask for an edit to one section or one specific criterion rather than repeatedly rewriting an entire document in a single thread. Smaller targets mean smaller diffs and fewer places for unintended side effects to hide.
+2. **Inspect diffs at every human gate.** Comparing before and after on a focused change takes thirty seconds and catches dropped constraints immediately, before they get buried under ten more turns. Treating prose edits like code diffs makes regressions obvious.
+3. **Define harness and loop boundaries.** If you are building an automated or agentic editing pipeline, cap the number of sequential turns, lock sections that should not be touched, and run deterministic checks wherever possible. Even simple rules, such as verifying required headings, link integrity, or banned phrasing, catch drift before a human ever reads the draft.
+4. **Reset the context window cleanly.** Once a step passes review, commit or save the verified artifact and start the next task in a fresh session instead of dragging stale conversation history forward. A clean context keeps the model focused on the current artifact rather than trying to reconcile thirty prior instructions at once.
+
+## Knowing when to stop delegating
+
+In practice, the hardest habit to build is stopping a thread early. When a model is 85% of the way to a good draft, it feels easier to send one more quick message than to save the file, inspect the diff, and start a clean pass. Yet that nineteenth or twentieth follow-up is precisely where DELEGATE-52 shows silent corruption climbing sharply.
+
+AI models are genuinely helpful as drafting partners, structural editors, and critique tools when the loop stays tight. I get the best results when I treat each session as a single bounded edit: give the model the current verified document, state the exact change and the sections that must remain untouched, review the diff, and close the thread.
+
+Short loops feel slightly more deliberate in the first five minutes, because you pause to verify. Over the life of a real specification, article, or codebase, they save the hours usually spent hunting down quiet regressions that crept in while nobody was looking.
