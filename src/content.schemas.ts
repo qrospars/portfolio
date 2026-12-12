@@ -60,3 +60,23 @@ export const milestoneAuthoringSchema = z.union([
   linkedMilestoneSchema,
   standaloneMilestoneSchema,
 ]);
+
+export const blogFaqItemSchema = z.object({
+  question: z.string().min(1),
+  answer: z.string().min(1),
+});
+
+export const blogAuthoringSchema = z.object({
+  title: z.string().min(1),
+  seoTitle: z.string().min(1).optional(),
+  description: z.string().min(1),
+  publishedAt: z.coerce.date(),
+  updatedAt: z.coerce.date().optional(),
+  disciplines: z.array(z.enum(DISCIPLINE_IDS)).default([]),
+  tags: z.array(z.string().min(1)).default([]),
+  coverAlt: z.string().min(1).optional(),
+  draft: z.boolean().default(false),
+  canonicalUrl: z.url().optional(),
+  keyTakeaways: z.array(z.string().min(1)).optional(),
+  faq: z.array(blogFaqItemSchema).optional(),
+});

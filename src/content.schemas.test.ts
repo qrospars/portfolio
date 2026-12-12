@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blogAuthoringSchema,
   caseStudyAuthoringSchema,
   milestoneAuthoringSchema,
   pieceAuthoringSchema,
@@ -78,5 +79,39 @@ describe('content authoring schemas', () => {
     const pieces = Object.values(pieceModules);
     expect(pieces).toHaveLength(11);
     expect(pieces.every(({ series }) => series === 'my-universe')).toBe(true);
+  });
+
+  it('validates blog frontmatter defaults, dates, disciplines, and optional SEO fields', () => {
+    const parsed = blogAuthoringSchema.parse({
+      title: 'Customer Journey Foundation in Practice',
+      description: 'How a shared customer journey model helped a product team align.',
+      publishedAt: '2026-04-15',
+      disciplines: ['userResearch', 'dataStrategy'],
+      tags: ['customer-journey'],
+    });
+
+    expect(parsed.draft).toBe(false);
+    expect(parsed.publishedAt).toBeInstanceOf(Date);
+    expect(parsed.disciplines).toEqual(['userResearch', 'dataStrategy']);
+    expect(parsed.tags).toEqual(['customer-journey']);
+
+    expect(blogAuthoringSchema.safeParse({
+      title: 'Missing description',
+      publishedAt: '2026-04-15',
+    }).success).toBe(false);
+
+    expect(blogAuthoringSchema.safeParse({
+      title: 'Bad discipline',
+      description: 'Valid description.',
+      publishedAt: '2026-04-15',
+      disciplines: ['notADiscipline'],
+    }).success).toBe(false);
+
+    expect(blogAuthoringSchema.safeParse({
+      title: 'Bad canonical',
+      description: 'Valid description.',
+      publishedAt: '2026-04-15',
+      canonicalUrl: 'not-a-url',
+    }).success).toBe(false);
   });
 });

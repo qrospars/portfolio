@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import {
+  blogAuthoringSchema,
   caseStudyAuthoringSchema,
   milestoneAuthoringSchema,
   pieceAuthoringSchema,
@@ -34,4 +35,14 @@ const milestones = defineCollection({
   schema: milestoneAuthoringSchema,
 });
 
-export const collections = { caseStudies, series, pieces, milestones };
+const blog = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
+  schema: ({ image }) => blogAuthoringSchema.extend({
+    cover: image().optional(),
+  }).refine((data) => !data.cover || Boolean(data.coverAlt), {
+    message: 'coverAlt is required when cover is provided.',
+    path: ['coverAlt'],
+  }),
+});
+
+export const collections = { caseStudies, series, pieces, milestones, blog };
