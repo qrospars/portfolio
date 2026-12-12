@@ -29,16 +29,19 @@ faq:
 ---
 import ProjectImage from '../../components/work/ProjectImage.astro';
 import uxRolesImage from '../../assets/work/blog/ux-beyond-agent-context/ux-roles-sdlc.png';
+import metricsImage from '../../assets/work/blog/ux-beyond-agent-context/system-metrics-vs-usability.png';
 
 A noticeable shift is underway in how software teams talk about the software development lifecycle. As coding agents take on more implementation work, new playbooks describe workflows anchored by markdown context files such as `CLAUDE.md` or `intent.md` before generation, followed by automated telemetry and system-health checks after launch.
 
-Both [Anthropic's AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) and [Google's whitepaper on the new SDLC with vibe coding](https://www.kaggle.com/whitepaper-the-new-SDLC-with-vibe-coding) capture how much faster teams can move from an idea to working software. The risk I see in some interpretations of these workflows is quieter: treating UX as something that can be written once into a prompt file at the start and verified with error rates at the end.
+Both [Anthropic's AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) and [Google's whitepaper on the new SDLC with vibe coding](https://www.kaggle.com/whitepaper-the-new-SDLC-with-vibe-coding) capture how much faster teams can move from an idea to working software. The speed is real. What worries me in some interpretations of these workflows is a quieter assumption: that user experience can be compressed into a prompt file at the start of a sprint and verified by error logs at the end.
 
 ## Static context files only encode what we already know
 
-A `CLAUDE.md` or `intent.md` file is genuinely useful for keeping code conventions, accessibility rules, and design tokens consistent. What it cannot do is discover what a team does not know yet.
+A `CLAUDE.md` or `intent.md` file is genuinely useful for keeping code conventions, accessibility rules, and design tokens consistent across generated components. What it cannot do is discover what a team does not know yet.
 
-Users rarely articulate their real constraints in a specification document. You only see them when someone hesitates over a label, misreads a pricing tier, or abandons a flow because an automated suggestion felt intrusive. Writing a cleaner context file helps an agent reproduce yesterday's assumptions accurately. It does not test whether those assumptions match how people actually behave.
+Users rarely articulate their real constraints in a specification document. You only uncover them when you watch someone hesitate over a label, misread a pricing tier, or abandon a checkout step because an automated suggestion felt intrusive. Writing a cleaner context file helps an agent reproduce yesterday's assumptions with impressive consistency. It does not test whether those assumptions match how people actually think and behave.
+
+Even when a team feeds past research notes into an agent's context directory, those notes reflect yesterday's product and yesterday's mental model. The moment an interface introduces a new AI-assisted flow, users form new expectations and new doubts that no static markdown file could anticipate ahead of time.
 
 <ProjectImage
   src={uxRolesImage}
@@ -48,14 +51,30 @@ Users rarely articulate their real constraints in a specification document. You 
 
 ## Speed raises the cost of skipping shared judgment
 
-When building a feature took three weeks, the slowness itself forced conversations between product, design, research, and engineering. When a prototype can be generated in an afternoon, it becomes tempting to skip alignment and let the agent pick a layout.
+When building a feature took three weeks, the slowness itself forced conversations between product, design, research, and engineering. People questioned scope, sketched alternatives, and caught awkward edge cases before a single production route existed. When a working prototype can be generated in an afternoon, it becomes tempting to skip alignment and let the agent pick a layout.
 
-As [Nielsen Norman Group's writing on AI UX debt](https://www.nngroup.com/articles/ai-ux-debt/) points out, shipping AI-generated interfaces without deliberate design review accumulates friction that users end up paying for later. In practice, UX still has to hold the space for shared team judgment: deciding what problem is worth solving, which edge cases matter, and where automation should stop and hand control back to the user.
+As [Nielsen Norman Group's writing on AI UX debt](https://www.nngroup.com/articles/ai-ux-debt/) points out, shipping AI-generated interfaces without deliberate design review accumulates friction that users end up paying for later. Each unexamined modal, inconsistent interaction pattern, or opaque recommendation adds cognitive load. Over a few releases, the product feels stitched together even if every individual component compiles cleanly.
 
-## Moving from uptime to usability when AI takes action
+In an AI-native workflow, UX still has to hold the space for shared team judgment. Someone needs to bring product, design, and engineering into the same room to decide what problem is worth solving, which edge cases deserve human care, and where automation should stop and hand control back to the person using the tool.
 
-The gap between technical health and user experience widens as AI interfaces move beyond passive search toward personalized recommendations and direct actions on a user's behalf.
+## Why green system telemetry hides silent UX failure
 
-An agentic flow can return HTTP 200 responses in under a second while still confusing the person using it. If a system reorders options, drafts messages, or pre-fills choices without explaining why, uptime metrics stay green while user confidence erodes. Measuring whether those flows actually work requires [usability metrics](https://www.nngroup.com/articles/usability-metrics/) such as task completion, error recovery, time on task, and perceived trust, not just server latency and crash logs.
+The second blind spot appears after launch. Many AI-native lifecycle diagrams end with observability: latency dashboards, crash reporting, token usage, and automated uptime alerts. Those signals are essential for keeping software running, but they tell you almost nothing about whether the software made sense to the person using it.
 
-Agent context files are a welcome addition to modern engineering. They give teams a shared memory for how software should be built. Just as in earlier waves of tooling, though, the hardest part of product work remains outside the editor: listening to people, weighing trade-offs together, and checking whether what we shipped genuinely helped.
+<ProjectImage
+  src={metricsImage}
+  alt="Side-by-side diagram contrasting green post-launch system-health signals like uptime, fast latency, and passing build checks against untracked usability failures like user confusion, unclear recovery, and abandoned flows."
+  caption="Green uptime and latency dashboards confirm the code runs, while usability metrics reveal whether people can actually finish their task."
+/>
+
+Consider what happens as AI interfaces move beyond passive search boxes toward personalized recommendations and direct actions on a user's behalf. An agentic flow can return HTTP 200 responses in under a second while still leaving the visitor confused. If a system reorders options, drafts replies, or pre-fills choices without explaining why, uptime metrics stay green while user confidence quietly erodes. People do not file a bug report when they feel subtly steered or unsure how to undo an automated step. They simply close the tab.
+
+Measuring whether those experiences work requires [usability metrics](https://www.nngroup.com/articles/usability-metrics/) grounded in human behavior: task completion rates, error recovery, time on task, and qualitative clarity checks with real users. When AI takes action inside an interface, UX also needs to design for legibility and reversibility, making sure people can see what changed, understand why it changed, and step back without penalty.
+
+## Where UX fits in an AI-native lifecycle
+
+None of this is an argument against agent context files or faster prototyping. Having shared rules in `CLAUDE.md` and testing ideas in real code earlier in the week is a genuine improvement over static handoff decks. In fact, faster prototyping should make user research easier, because teams can put a realistic working flow in front of five users on Wednesday instead of debating wireframes for two weeks.
+
+What changes is where human judgment sits. Before an agent generates the first component, UX discovery should clarify the user's actual constraint and define what success looks like in plain terms. During the build, shared design and engineering reviews should catch unnecessary complexity before it ships. After launch, lightweight usability checks and task-completion tracking should sit right alongside system-health dashboards.
+
+The mistake is confusing a better build tool with a complete product process. Context files give teams a shared memory for how software should be built. Just as in earlier waves of engineering, the hardest part of product work still happens outside the editor: listening to real people, weighing trade-offs together, and checking whether what we shipped actually helped.
