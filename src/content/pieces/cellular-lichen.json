@@ -1,0 +1,11 @@
+{
+  "title": "Cellular Lichen",
+  "year": "2026",
+  "medium": "Generative Art, p5.js",
+  "disciplines": ["generativeArt", "artDesign"],
+  "image": "../../assets/work/my-universe/cellular-lichen.png",
+  "imageAlt": "Organic differential growth composition with nested contours and stippled spores on warm mineral paper",
+  "series": "my-universe",
+  "order": 62,
+  "featured": false
+}

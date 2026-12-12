@@ -52,9 +52,9 @@ describe('content authoring schemas', () => {
 
   it('publishes every dated work on the Path in a stable editorial order', () => {
     const milestones = Object.values(milestoneModules).sort((a, b) => a.order - b.order);
-    expect(milestones).toHaveLength(16);
+    expect(milestones).toHaveLength(17);
     expect(milestones.every(({ published }) => published)).toBe(true);
-    expect(new Set(milestones.map(({ order }) => order).values()).size).toBe(16);
+    expect(new Set(milestones.map(({ order }) => order).values()).size).toBe(17);
     expect(milestones.map(({ workId }) => workId)).toEqual([
       'pieces:designs-concept-art',
       'caseStudies:seekstries',
@@ -72,12 +72,13 @@ describe('content authoring schemas', () => {
       'pieces:mobepist-cover',
       'pieces:diversity-inclusion-report',
       'caseStudies:rebuilding-consultancy-website',
+      'pieces:cellular-lichen',
     ]);
   });
 
   it('keeps every authored piece connected to the published series', () => {
     const pieces = Object.values(pieceModules);
-    expect(pieces).toHaveLength(11);
+    expect(pieces).toHaveLength(12);
     expect(pieces.every(({ series }) => series === 'my-universe')).toBe(true);
   });
 
