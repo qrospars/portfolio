@@ -138,11 +138,14 @@ test.describe('portfolio', () => {
     await expect(page.locator('#dashboard-design')).toBeVisible();
   });
 
-  test('keeps base-aware primary navigation and route focus predictable', async ({ page }) => {
+  test('keeps base-aware primary navigation and route focus predictable', async ({ page }, testInfo) => {
     await page.goto('/portfolio/work/my-universe/#dashboard-design');
     const primaryNavigation = page.locator('[data-nav]');
     await expect(primaryNavigation.locator('a').filter({ hasText: /^Work$/ })).toHaveAttribute('aria-current', 'page');
     await expect(primaryNavigation.locator('a').filter({ hasText: /^Home$/ })).not.toHaveAttribute('aria-current', 'page');
+    if (testInfo.project.name === 'mobile') {
+      await page.getByRole('button', { name: 'Menu' }).click();
+    }
     await primaryNavigation.getByRole('link', { name: 'Work' }).click();
     await expect(page).toHaveURL(/\/portfolio\/work\/$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Work' })).toBeFocused();
@@ -158,7 +161,7 @@ test.describe('portfolio', () => {
     await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
   });
 
-  test('uses a persistent, route-based Contact path without duplicated About copy', async ({ page }) => {
+  test('uses a persistent, route-based Contact path without duplicated About copy', async ({ page }, testInfo) => {
     await page.goto('/portfolio/about/');
     await expect(page.locator('main')).not.toContainText("If you think I am someone interesting to talk to, don't hesitate");
     const header = page.locator('[data-header]');
@@ -166,10 +169,13 @@ test.describe('portfolio', () => {
     await page.evaluate(() => window.scrollTo(0, 120));
     await expect(header).toHaveAttribute('data-scrolled', '');
 
+    if (testInfo.project.name === 'mobile') {
+      await page.getByRole('button', { name: 'Menu' }).click();
+    }
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' }).click();
     await expect(page).toHaveURL(/\/portfolio\/contact\/$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Contact' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /rospars\.quentin@outlook\.com/ })).toHaveAttribute('href', 'mailto:rospars.quentin@outlook.com');
+    await expect(page.locator('main').getByRole('link', { name: /rospars\.quentin@outlook\.com/ })).toHaveAttribute('href', 'mailto:rospars.quentin@outlook.com');
   });
 
   test('uses editorial actions instead of rounded pills', async ({ page }) => {
