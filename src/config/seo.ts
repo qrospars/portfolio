@@ -12,6 +12,11 @@ export const SEO = {
   googleSiteVerification:
     import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
     'iqUWe2vzVCwH-rY_BtjiMlGBd43PLeVzoXUAlq4JsxI',
+  /**
+   * Optional GA4 Measurement ID (e.g. G-XXXXXXXXXX). Set PUBLIC_GA_MEASUREMENT_ID
+   * in the environment or GitHub Actions variables to enable gtag.js.
+   */
+  gaMeasurementId: import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim() || undefined,
   sameAs: [
     'https://www.linkedin.com/in/quentin-rospars-a073b6150/',
     'https://www.instagram.com/quentin_rsprs/',
