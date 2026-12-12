@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import { getDisciplineLabel, type DisciplineId } from '@/config/disciplines';
+import { buildBreadcrumbJsonLd } from '@/config/seo';
 import { withBase } from '@/lib/urls';
 
 export type BlogEntry = CollectionEntry<'blog'>;
@@ -47,6 +48,7 @@ export interface BlogSeoMetadata {
   modifiedTime?: string;
   articleTags: string[];
   image?: string;
+  imageAlt?: string;
   jsonLd: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -217,6 +219,23 @@ export function buildBlogPostSeo(
   const imageUrl = image ? new URL(image, siteUrl).toString() : undefined;
   const articleTags = [...new Set([...post.disciplineLabels, ...post.tags])];
 
+  const siteRoot = new URL(withBase('/'), siteUrl).toString();
+  const blogUrl = new URL(withBase('/blog/'), siteUrl).toString();
+  const postingOrGraph = buildBlogPostingJsonLd({
+    post,
+    url: pageUrl,
+    siteUrl: siteRoot,
+    imageUrl,
+  });
+  const breadcrumb = buildBreadcrumbJsonLd([
+    { name: 'Home', url: siteRoot },
+    { name: 'Blog', url: blogUrl },
+    { name: post.title, url: pageUrl },
+  ]);
+  const jsonLd = Array.isArray(postingOrGraph)
+    ? [...postingOrGraph, breadcrumb]
+    : [postingOrGraph, breadcrumb];
+
   return {
     title: post.seoTitle,
     description: post.description,
@@ -226,11 +245,7 @@ export function buildBlogPostSeo(
     modifiedTime: post.updatedAt?.toISOString(),
     articleTags,
     image,
-    jsonLd: buildBlogPostingJsonLd({
-      post,
-      url: pageUrl,
-      siteUrl: new URL(withBase('/'), siteUrl).toString(),
-      imageUrl,
-    }),
+    imageAlt: post.coverAlt,
+    jsonLd,
   };
 }

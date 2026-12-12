@@ -96,6 +96,16 @@ describe('blog helpers', () => {
     expect(seo.ogType).toBe('article');
     expect(seo.canonicalUrl).toBe('https://qrospars.github.io/portfolio/blog/example-post/');
     expect(seo.image).toBe('/portfolio/_astro/cover.png');
+    expect(seo.imageAlt).toBe('Cover alt');
     expect(seo.articleTags).toEqual(['User research', 'Data strategy', 'customer-journey']);
+
+    const schemas = Array.isArray(seo.jsonLd) ? seo.jsonLd : [seo.jsonLd];
+    expect(schemas.map((item) => item['@type'])).toEqual(['BlogPosting', 'BreadcrumbList']);
+    const breadcrumb = schemas[1] as { itemListElement: { name: string; item: string }[] };
+    expect(breadcrumb.itemListElement.map((entry) => entry.name)).toEqual([
+      'Home',
+      'Blog',
+      'Customer Journey Foundation in Practice',
+    ]);
   });
 });
