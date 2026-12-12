@@ -141,11 +141,15 @@ test.describe('portfolio', () => {
   test('keeps base-aware primary navigation and route focus predictable', async ({ page }, testInfo) => {
     await page.goto('/portfolio/work/my-universe/#dashboard-design');
     const primaryNavigation = page.locator('[data-nav]');
+    if (testInfo.project.name === 'mobile') {
+      const menu = page.getByRole('button', { name: 'Menu' });
+      await menu.click();
+      await expect(menu).toHaveAttribute('aria-expanded', 'true');
+      await expect(primaryNavigation).toBeVisible();
+    }
     await expect(primaryNavigation.locator('a').filter({ hasText: /^Work$/ })).toHaveAttribute('aria-current', 'page');
     await expect(primaryNavigation.locator('a').filter({ hasText: /^Home$/ })).not.toHaveAttribute('aria-current', 'page');
-    if (testInfo.project.name === 'mobile') {
-      await page.getByRole('button', { name: 'Menu' }).click();
-    }
+    await expect(primaryNavigation.locator('a').filter({ hasText: /^Blog$/ })).not.toHaveAttribute('aria-current', 'page');
     await primaryNavigation.getByRole('link', { name: 'Work' }).click();
     await expect(page).toHaveURL(/\/portfolio\/work\/$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Work' })).toBeFocused();
@@ -166,11 +170,14 @@ test.describe('portfolio', () => {
     await expect(page.locator('main')).not.toContainText("If you think I am someone interesting to talk to, don't hesitate");
     const header = page.locator('[data-header]');
     await expect(header).toHaveCSS('position', 'fixed');
-    await page.evaluate(() => window.scrollTo(0, 120));
+    await page.evaluate(() => window.scrollTo({ top: 120, behavior: 'instant' }));
     await expect(header).toHaveAttribute('data-scrolled', '');
 
     if (testInfo.project.name === 'mobile') {
-      await page.getByRole('button', { name: 'Menu' }).click();
+      const menu = page.getByRole('button', { name: 'Menu' });
+      await menu.click();
+      await expect(menu).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
     }
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' }).click();
     await expect(page).toHaveURL(/\/portfolio\/contact\/$/);

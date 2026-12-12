@@ -42,8 +42,10 @@ const navigation = [
     };
     const onNavigationClick = (event: Event) => {
       if (!(event.target instanceof HTMLAnchorElement)) return;
-      toggle.setAttribute('aria-expanded', 'false');
-      nav.removeAttribute('data-open');
+      requestAnimationFrame(() => {
+        toggle.setAttribute('aria-expanded', 'false');
+        nav.removeAttribute('data-open');
+      });
     };
     const cleanup = () => {
       window.removeEventListener('scroll', updateScrollState);
