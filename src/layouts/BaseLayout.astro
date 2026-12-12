@@ -4,14 +4,17 @@ import { ClientRouter } from 'astro:transitions';
 import Header from '@/components/navigation/Header.astro';
 import Footer from '@/components/navigation/Footer.astro';
 import { PROFILE } from '@/config/profile';
+import { SEO } from '@/config/seo';
 import '@/styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   noindex?: boolean;
   canonicalUrl?: string;
+  googleSiteVerification?: string;
   ogType?: 'website' | 'article';
   publishedTime?: string;
   modifiedTime?: string;
@@ -20,11 +23,13 @@ interface Props {
 }
 
 const {
-  title = 'Quentin Rospars — Portfolio',
+  title = SEO.defaultTitle,
   description = PROFILE.defaultDescription,
   image,
+  imageAlt,
   noindex = false,
   canonicalUrl,
+  googleSiteVerification = SEO.googleSiteVerification,
   ogType = 'website',
   publishedTime,
   modifiedTime,
@@ -49,10 +54,13 @@ const rssHref = new URL(`${baseRoot}rss.xml`, Astro.site);
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f7f6f3" />
+    {googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title="Quentin Rospars — Blog" href={rssHref} />
     <link rel="icon" href={`${baseRoot}favicon.ico`} />
+    <meta property="og:site_name" content={SEO.siteName} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -67,7 +75,11 @@ const rssHref = new URL(`${baseRoot}rss.xml`, Astro.site);
       <meta property="article:tag" content={tag} />
     ))}
     {socialImage && <meta property="og:image" content={socialImage} />}
+    {socialImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
     <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {socialImage && <meta name="twitter:image" content={socialImage} />}
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-body" />

@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import BlogPostCard from '@/components/blog/BlogPostCard.astro';
 import { getDisciplineLabel } from '@/config/disciplines';
+import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from '@/config/seo';
 import { getPublishedBlogPosts } from '@/lib/blog';
 import { withBase } from '@/lib/urls';
 
@@ -10,11 +11,22 @@ const availableDisciplines = [...new Set(posts.flatMap((post) => post.discipline
   id,
   label: getDisciplineLabel(id),
 }));
+const title = 'Blog — Quentin Rospars';
+const description = 'Notes and essays on product, research, data, code, and visual craft by Quentin Rospars.';
+const siteRoot = new URL(withBase('/'), Astro.site).toString();
+const blogUrl = new URL(withBase('/blog/'), Astro.site).toString();
 ---
 
 <BaseLayout
-  title="Blog — Quentin Rospars"
-  description="Notes and essays on product, research, data, code, and visual craft by Quentin Rospars."
+  title={title}
+  description={description}
+  jsonLd={[
+    buildCollectionPageJsonLd({ name: title, description, url: blogUrl, siteUrl: siteRoot }),
+    buildBreadcrumbJsonLd([
+      { name: 'Home', url: siteRoot },
+      { name: 'Blog', url: blogUrl },
+    ]),
+  ]}
 >
   <section class="blog-page section" aria-labelledby="blog-title">
     <div class="container container--wide">

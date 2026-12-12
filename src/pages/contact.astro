@@ -1,9 +1,20 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { PROFILE } from '@/config/profile';
+import { buildBreadcrumbJsonLd } from '@/config/seo';
+import { withBase } from '@/lib/urls';
+
+const siteRoot = new URL(withBase('/'), Astro.site).toString();
+const contactUrl = new URL(withBase('/contact/'), Astro.site).toString();
 ---
 
-<BaseLayout title="Contact — Quentin Rospars" description={PROFILE.defaultDescription}>
+<BaseLayout
+  title="Contact — Quentin Rospars"
+  description="Contact Quentin Rospars by email or via LinkedIn, Instagram, and GitHub."
+  jsonLd={buildBreadcrumbJsonLd([
+    { name: 'Home', url: siteRoot },
+    { name: 'Contact', url: contactUrl },
+  ])}
+>
   <section class="contact-page section" aria-labelledby="contact-title">
     <div class="container container--wide contact-page__grid">
       <header>

@@ -1,12 +1,28 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import WorkIndex from '@/components/work/WorkIndex.astro';
+import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from '@/config/seo';
+import { withBase } from '@/lib/urls';
 import { getWorkIndex } from '@/lib/work';
 
 const work = await getWorkIndex();
+const title = 'Work — Quentin Rospars';
+const description = 'Case studies and visual series across product, user research, data strategy, AI, and generative art by Quentin Rospars.';
+const siteRoot = new URL(withBase('/'), Astro.site).toString();
+const workUrl = new URL(withBase('/work/'), Astro.site).toString();
 ---
 
-<BaseLayout title="Work — Quentin Rospars" description="Projects and visual work by Quentin Rospars.">
+<BaseLayout
+  title={title}
+  description={description}
+  jsonLd={[
+    buildCollectionPageJsonLd({ name: title, description, url: workUrl, siteUrl: siteRoot }),
+    buildBreadcrumbJsonLd([
+      { name: 'Home', url: siteRoot },
+      { name: 'Work', url: workUrl },
+    ]),
+  ]}
+>
   <section class="work-page section" aria-labelledby="work-title">
     <div class="container container--wide">
       <header class="work-page__header">

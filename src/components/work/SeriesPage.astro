@@ -5,6 +5,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import NextWork from './NextWork.astro';
 import type { WorkPreview } from '@/lib/work';
 import { getDisciplineLabel } from '@/config/disciplines';
+import { buildBreadcrumbJsonLd, buildCreativeWorkJsonLd } from '@/config/seo';
 import { withBase } from '@/lib/urls';
 
 interface Props {
@@ -15,9 +16,35 @@ interface Props {
 
 const { entry, pieces, next } = Astro.props;
 const title = `${entry.data.title} — Quentin Rospars`;
+const description = entry.data.summary ?? 'Visual work by Quentin Rospars.';
+const siteRoot = new URL(withBase('/'), Astro.site).toString();
+const workUrl = new URL(withBase('/work/'), Astro.site).toString();
+const pageUrl = new URL(withBase(`/work/${entry.id}/`), Astro.site).toString();
+const coverUrl = new URL(entry.data.cover.src, Astro.site).toString();
 ---
 
-<BaseLayout title={title} description={entry.data.summary ?? 'Visual work by Quentin Rospars.'}>
+<BaseLayout
+  title={title}
+  description={description}
+  image={entry.data.cover.src}
+  imageAlt={entry.data.coverAlt}
+  jsonLd={[
+    buildCreativeWorkJsonLd({
+      name: entry.data.title,
+      description,
+      url: pageUrl,
+      siteUrl: siteRoot,
+      disciplines: entry.data.disciplines,
+      year: entry.data.year,
+      imageUrl: coverUrl,
+    }),
+    buildBreadcrumbJsonLd([
+      { name: 'Home', url: siteRoot },
+      { name: 'Work', url: workUrl },
+      { name: entry.data.title, url: pageUrl },
+    ]),
+  ]}
+>
   <article class="series-page">
     <header class="series-page__header container container--wide">
       <a class="series-page__back" href={withBase('/work/')}><span aria-hidden="true">←</span> All work</a>

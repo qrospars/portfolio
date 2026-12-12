@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /portfolio/styleguide/
 
 Sitemap: https://qrospars.github.io/portfolio/sitemap-index.xml

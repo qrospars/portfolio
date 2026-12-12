@@ -9,13 +9,20 @@ import { getPathEvents } from '@/lib/path-events';
 import { getHomepageFeaturedWork } from '@/lib/work';
 import { withBase } from '@/lib/urls';
 import { PROFILE } from '@/config/profile';
+import { buildPersonJsonLd, buildWebSiteJsonLd } from '@/config/seo';
 import profileImage from '@/assets/profile/quentin-rospars.jpg';
 
 const featuredWork = await getHomepageFeaturedWork();
 const pathEvents = FEATURES.pathTimeline ? await getPathEvents() : [];
+const siteRoot = new URL(withBase('/'), Astro.site).toString();
+const profileImageUrl = new URL(profileImage.src, Astro.site).toString();
 ---
 
-<BaseLayout>
+<BaseLayout
+  image={profileImage.src}
+  imageAlt="Portrait of Quentin Rospars"
+  jsonLd={[buildWebSiteJsonLd(siteRoot), buildPersonJsonLd(siteRoot, profileImageUrl)]}
+>
   <RiversHero />
 
   <section id="selected-work" class="section selected-work" aria-labelledby="selected-work-title">

@@ -3,9 +3,27 @@ import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import profileImage from '@/assets/profile/quentin-rospars.jpg';
 import { PROFILE } from '@/config/profile';
+import { buildBreadcrumbJsonLd, buildPersonJsonLd } from '@/config/seo';
+import { withBase } from '@/lib/urls';
+
+const siteRoot = new URL(withBase('/'), Astro.site).toString();
+const aboutUrl = new URL(withBase('/about/'), Astro.site).toString();
+const profileImageUrl = new URL(profileImage.src, Astro.site).toString();
 ---
 
-<BaseLayout title="About — Quentin Rospars" description={PROFILE.defaultDescription}>
+<BaseLayout
+  title="About — Quentin Rospars"
+  description={PROFILE.about[0]}
+  image={profileImage.src}
+  imageAlt="Portrait of Quentin Rospars"
+  jsonLd={[
+    buildPersonJsonLd(siteRoot, profileImageUrl),
+    buildBreadcrumbJsonLd([
+      { name: 'Home', url: siteRoot },
+      { name: 'About', url: aboutUrl },
+    ]),
+  ]}
+>
   <section class="about-page section" aria-labelledby="about-title">
     <div class="container container--wide about-page__grid">
       <header>
