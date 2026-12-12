@@ -6,10 +6,12 @@ export const SEO = {
   defaultTitle: 'Quentin Rospars — Portfolio',
   authorName: 'Quentin Rospars',
   /**
-   * Set PUBLIC_GOOGLE_SITE_VERIFICATION in your environment (or GitHub Actions
-   * repository variables) to emit the Google Search Console verification meta tag.
+   * Google Search Console HTML-tag verification token. Can be overridden via
+   * PUBLIC_GOOGLE_SITE_VERIFICATION in the environment or GitHub Actions variables.
    */
-  googleSiteVerification: import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined,
+  googleSiteVerification:
+    import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
+    'iqUWe2vzVCwH-rY_BtjiMlGBd43PLeVzoXUAlq4JsxI',
   sameAs: [
     'https://www.linkedin.com/in/quentin-rospars-a073b6150/',
     'https://www.instagram.com/quentin_rsprs/',
