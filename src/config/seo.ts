@@ -13,10 +13,10 @@ export const SEO = {
     import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
     'iqUWe2vzVCwH-rY_BtjiMlGBd43PLeVzoXUAlq4JsxI',
   /**
-   * Optional GA4 Measurement ID (e.g. G-XXXXXXXXXX). Set PUBLIC_GA_MEASUREMENT_ID
-   * in the environment or GitHub Actions variables to enable gtag.js.
+   * GA4 Measurement ID. Can be overridden via PUBLIC_GA_MEASUREMENT_ID
+   * in the environment or GitHub Actions variables.
    */
-  gaMeasurementId: import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim() || undefined,
+  gaMeasurementId: import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim() || 'G-N7VGFGSM4Q',
   sameAs: [
     'https://www.linkedin.com/in/quentin-rospars-a073b6150/',
     'https://www.instagram.com/quentin_rsprs/',
