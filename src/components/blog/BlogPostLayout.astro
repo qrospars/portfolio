@@ -1,0 +1,388 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildBlogPostSeo, formatBlogDate, type BlogPostSummary } from '@/lib/blog';
+import { withBase } from '@/lib/urls';
+
+interface Props {
+  post: BlogPostSummary;
+  newer?: BlogPostSummary;
+  older?: BlogPostSummary;
+}
+
+const { post, newer, older } = Astro.props;
+const siteUrl = Astro.site ?? 'https://qrospars.github.io';
+const seo = buildBlogPostSeo(post, siteUrl, Astro.url.pathname);
+const pageTitle = seo.title.includes('Quentin Rospars') ? seo.title : `${seo.title} — Quentin Rospars`;
+const publishedLabel = formatBlogDate(post.publishedAt);
+const updatedLabel = post.updatedAt ? formatBlogDate(post.updatedAt) : undefined;
+---
+
+<BaseLayout {...seo} title={pageTitle}>
+  <article class="blog-post">
+    <header class="blog-post__header container container--wide">
+      <a class="blog-post__back" href={withBase('/blog/')}>
+        <span aria-hidden="true">←</span> All writing
+      </a>
+
+      <div class="blog-post__intro">
+        <p class="eyebrow eyebrow--accent">
+          <time datetime={post.publishedAt.toISOString()}>{publishedLabel}</time>
+          <span aria-hidden="true"> · </span>
+          <span>{post.readingTimeLabel}</span>
+        </p>
+        <h1 tabindex="-1" data-route-heading>{post.title}</h1>
+        <p class="lede">{post.description}</p>
+      </div>
+
+      <dl class="blog-post__meta">
+        <div>
+          <dt>Published</dt>
+          <dd><time datetime={post.publishedAt.toISOString()}>{publishedLabel}</time></dd>
+        </div>
+        {updatedLabel && post.updatedAt && (
+          <div>
+            <dt>Updated</dt>
+            <dd><time datetime={post.updatedAt.toISOString()}>{updatedLabel}</time></dd>
+          </div>
+        )}
+        {post.disciplineLabels.length > 0 && (
+          <div>
+            <dt>Disciplines</dt>
+            <dd>{post.disciplineLabels.join(' · ')}</dd>
+          </div>
+        )}
+        {post.tags.length > 0 && (
+          <div>
+            <dt>Topics</dt>
+            <dd>{post.tags.map((tag) => `#${tag}`).join(' · ')}</dd>
+          </div>
+        )}
+      </dl>
+
+      {post.cover && (
+        <figure class="blog-post__cover">
+          <Image
+            src={post.cover}
+            alt={post.coverAlt ?? ''}
+            widths={[720, 1200, 1600, 2200]}
+            sizes="calc(100vw - 2 * var(--gutter))"
+            loading="eager"
+            quality={86}
+          />
+        </figure>
+      )}
+    </header>
+
+    {post.keyTakeaways && post.keyTakeaways.length > 0 && (
+      <aside class="blog-post__takeaways container container--reading" aria-labelledby="takeaways-heading">
+        <p id="takeaways-heading" class="eyebrow eyebrow--accent">Key takeaways</p>
+        <ul>
+          {post.keyTakeaways.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </aside>
+    )}
+
+    <div class="blog-post__body container container--reading">
+      <slot />
+    </div>
+
+    {post.faq && post.faq.length > 0 && (
+      <section class="blog-post__faq container container--reading" aria-labelledby="faq-heading">
+        <p class="eyebrow">Questions</p>
+        <h2 id="faq-heading">Frequently asked</h2>
+        <dl class="blog-post__faq-list">
+          {post.faq.map((item) => (
+            <div class="blog-post__faq-item">
+              <dt>{item.question}</dt>
+              <dd>{item.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
+
+    <nav class="container container--wide blog-post__nav" aria-label="Post navigation">
+      {(newer || older) ? (
+        <div class="blog-post__adjacent">
+          {newer ? (
+            <a class="blog-post__adj-link" href={withBase(newer.href)}>
+              <span class="eyebrow eyebrow--accent"><span aria-hidden="true">←</span> Newer post</span>
+              <span class="blog-post__adj-title">{newer.title}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+          {older ? (
+            <a class="blog-post__adj-link blog-post__adj-link--next" href={withBase(older.href)}>
+              <span class="eyebrow eyebrow--accent">Older post <span aria-hidden="true">→</span></span>
+              <span class="blog-post__adj-title">{older.title}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+        </div>
+      ) : (
+        <div class="blog-post__return">
+          <a class="button" href={withBase('/blog/')}>
+            <span aria-hidden="true">←</span> Back to all writing
+          </a>
+        </div>
+      )}
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .blog-post {
+    padding-top: clamp(8rem, 15vh, 12rem);
+  }
+
+  .blog-post__header {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .blog-post__back {
+    grid-column: 1 / -1;
+    width: fit-content;
+    font-family: var(--font-mono-stack);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .blog-post__intro {
+    grid-column: 1 / span 8;
+  }
+
+  .blog-post__intro h1 {
+    margin-block: var(--space-4) var(--space-5);
+    font-size: var(--step-4);
+  }
+
+  .blog-post__meta {
+    grid-column: 10 / -1;
+    align-self: end;
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  .blog-post__meta div {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .blog-post__meta dt,
+  .blog-post__meta dd {
+    margin: 0;
+  }
+
+  .blog-post__meta dt {
+    color: var(--text-muted);
+    font-family: var(--font-mono-stack);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+  }
+
+  .blog-post__meta dd {
+    margin-top: var(--space-1);
+    font-size: var(--step--1);
+  }
+
+  .blog-post__cover {
+    grid-column: 1 / -1;
+    margin: var(--space-7) 0 0;
+    overflow: hidden;
+    border-radius: var(--radius-small);
+    background: var(--color-paper-deep);
+  }
+
+  .blog-post__cover :global(img) {
+    max-height: 80vh;
+    object-fit: cover;
+  }
+
+  .blog-post__takeaways {
+    margin-top: var(--space-8);
+    padding: var(--space-6);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-small);
+    background: var(--color-surface);
+  }
+
+  .blog-post__takeaways ul {
+    margin: var(--space-4) 0 0;
+    padding-left: var(--space-5);
+    display: grid;
+    gap: var(--space-2);
+    color: var(--text-secondary);
+  }
+
+  .blog-post__body {
+    padding-block: var(--space-9);
+    font-size: var(--step-0);
+  }
+
+  .blog-post__body :global(h2) {
+    margin-block: var(--space-8) var(--space-4);
+    font-size: var(--step-2);
+  }
+
+  .blog-post__body :global(h3) {
+    margin-block: var(--space-7) var(--space-3);
+    font-size: var(--step-1);
+  }
+
+  .blog-post__body :global(p),
+  .blog-post__body :global(ul),
+  .blog-post__body :global(ol) {
+    margin-bottom: var(--space-5);
+  }
+
+  .blog-post__body :global(ul),
+  .blog-post__body :global(ol) {
+    padding-left: var(--space-5);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .blog-post__body :global(blockquote) {
+    margin-block: var(--space-6);
+    margin-inline: 0;
+    padding-left: var(--space-5);
+    border-left: 2px solid var(--color-coral);
+    color: var(--text-secondary);
+    font-family: var(--font-display-stack);
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .blog-post__body :global(pre) {
+    overflow-x: auto;
+    margin-block: var(--space-6);
+    padding: var(--space-5);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-small);
+    background: var(--color-surface);
+    font-family: var(--font-mono-stack);
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
+  .blog-post__body :global(code) {
+    font-family: var(--font-mono-stack);
+    font-size: 0.9em;
+  }
+
+  .blog-post__body :global(:not(pre) > code) {
+    padding: 0.12em 0.35em;
+    border-radius: var(--radius-control);
+    background: var(--color-paper-deep);
+  }
+
+  .blog-post__body :global(a) {
+    font-weight: 600;
+  }
+
+  .blog-post__faq {
+    padding-bottom: var(--space-8);
+    border-top: 1px solid var(--border-default);
+    padding-top: var(--space-8);
+  }
+
+  .blog-post__faq h2 {
+    margin-block: var(--space-3) var(--space-6);
+    font-size: var(--step-2);
+  }
+
+  .blog-post__faq-list {
+    display: grid;
+    gap: var(--space-6);
+    margin: 0;
+  }
+
+  .blog-post__faq-item {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .blog-post__faq-item dt {
+    font-family: var(--font-display-stack);
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .blog-post__faq-item dd {
+    margin: var(--space-3) 0 0;
+    color: var(--text-secondary);
+  }
+
+  .blog-post__nav {
+    padding-bottom: var(--space-9);
+  }
+
+  .blog-post__adjacent {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+    border-block: 1px solid var(--border-default);
+  }
+
+  .blog-post__adj-link {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-7);
+    text-decoration: none;
+  }
+
+  .blog-post__adj-link--next {
+    text-align: right;
+  }
+
+  .blog-post__adj-title {
+    font-family: var(--font-display-stack);
+    font-size: var(--step-2);
+    line-height: 1.1;
+    transition: color var(--duration-base) var(--ease-out);
+  }
+
+  .blog-post__adj-link:hover .blog-post__adj-title,
+  .blog-post__adj-link:focus-visible .blog-post__adj-title {
+    color: var(--color-coral);
+  }
+
+  .blog-post__return {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-default);
+  }
+
+  @media (max-width: 52rem) {
+    .blog-post__header {
+      grid-template-columns: 1fr;
+    }
+
+    .blog-post__back,
+    .blog-post__intro,
+    .blog-post__meta,
+    .blog-post__cover {
+      grid-column: 1;
+    }
+
+    .blog-post__adjacent {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .blog-post__adj-link--next {
+      border-top: 1px solid var(--border-default);
+      text-align: left;
+    }
+  }
+</style>

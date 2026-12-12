@@ -1,0 +1,229 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BlogPostCard from '@/components/blog/BlogPostCard.astro';
+import { getDisciplineLabel } from '@/config/disciplines';
+import { getPublishedBlogPosts } from '@/lib/blog';
+import { withBase } from '@/lib/urls';
+
+const posts = await getPublishedBlogPosts();
+const availableDisciplines = [...new Set(posts.flatMap((post) => post.disciplines))].map((id) => ({
+  id,
+  label: getDisciplineLabel(id),
+}));
+---
+
+<BaseLayout
+  title="Blog — Quentin Rospars"
+  description="Notes and essays on product, research, data, code, and visual craft by Quentin Rospars."
+>
+  <section class="blog-page section" aria-labelledby="blog-title">
+    <div class="container container--wide">
+      <header class="blog-page__header">
+        <p class="eyebrow eyebrow--accent">Writing &amp; notes</p>
+        <h1 id="blog-title" tabindex="-1" data-route-heading>Blog</h1>
+        <p>Notes and essays on product, research, data, code, and visual craft.</p>
+      </header>
+
+      {posts.length > 0 ? (
+        <div class="blog-index" data-blog-index>
+          {availableDisciplines.length > 1 && (
+            <div class="blog-index__controls">
+              <div class="blog-filters" role="group" aria-label="Filter posts by discipline" data-blog-filters>
+                <button type="button" class="blog-filter is-active" data-filter="all" aria-pressed="true">
+                  All
+                </button>
+                {availableDisciplines.map((discipline) => (
+                  <button
+                    type="button"
+                    class="blog-filter"
+                    data-filter={discipline.id}
+                    aria-pressed="false"
+                  >
+                    {discipline.label}
+                  </button>
+                ))}
+              </div>
+              <p class="blog-index__count eyebrow" aria-live="polite" data-blog-count>
+                {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+              </p>
+            </div>
+          )}
+
+          <div class="blog-list" data-blog-list>
+            {posts.map((post, index) => (
+              <BlogPostCard post={post} headingLevel="h2" index={index} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div class="blog-empty">
+          <p class="eyebrow">Coming soon</p>
+          <h2>No published posts yet.</h2>
+          <p class="lede">
+            Writing on product, research, data, and visual craft will appear here as new pieces are published.
+          </p>
+          <div class="cluster blog-empty__actions">
+            <a class="button" href={withBase('/work/')}>
+              Explore work <span aria-hidden="true">→</span>
+            </a>
+            <a class="button" href={withBase('/about/')}>
+              About Quentin <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initializeBlogFilters() {
+    document.querySelectorAll<HTMLElement>('[data-blog-index]:not([data-ready])').forEach((root) => {
+      root.dataset.ready = 'true';
+      const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+      const cards = [...root.querySelectorAll<HTMLElement>('[data-blog-card]')];
+      const countEl = root.querySelector<HTMLElement>('[data-blog-count]');
+      if (!buttons.length || !cards.length) return;
+
+      const applyFilter = (discipline: string) => {
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          const list = (card.dataset.disciplines ?? '').split(',').filter(Boolean);
+          const match = discipline === 'all' || list.includes(discipline);
+          card.hidden = !match;
+          if (match) visibleCount += 1;
+        });
+
+        buttons.forEach((button) => {
+          const active = button.dataset.filter === discipline;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+
+        if (countEl) {
+          countEl.textContent = `${visibleCount} ${visibleCount === 1 ? 'post' : 'posts'}`;
+        }
+      };
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          applyFilter(button.dataset.filter ?? 'all');
+        });
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initializeBlogFilters);
+  initializeBlogFilters();
+</script>
+
+<style>
+  .blog-page {
+    padding-top: clamp(9rem, 18vh, 14rem);
+  }
+
+  .blog-page__header {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    margin-bottom: var(--space-8);
+  }
+
+  .blog-page__header > * {
+    grid-column: 1 / span 8;
+  }
+
+  .blog-page__header h1 {
+    margin: var(--space-2) 0 0;
+    font-size: var(--step-5);
+  }
+
+  .blog-page__header p:last-child {
+    grid-column: 1 / span 6;
+    max-width: 36rem;
+    margin: var(--space-5) 0 0;
+    color: var(--text-secondary);
+  }
+
+  .blog-index__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .blog-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .blog-filter {
+    padding: var(--space-2) 0;
+    border: 0;
+    border-bottom: var(--border-strong) solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono-stack);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
+  }
+
+  .blog-filter:hover,
+  .blog-filter:focus-visible {
+    color: var(--text-primary);
+  }
+
+  .blog-filter.is-active {
+    border-bottom-color: var(--color-coral);
+    color: var(--color-coral);
+  }
+
+  .blog-index__count {
+    margin: 0;
+  }
+
+  .blog-list {
+    border-top: 1px solid var(--border-default);
+  }
+
+  .blog-index__controls + .blog-list {
+    border-top: 0;
+  }
+
+  .blog-empty {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .blog-empty h2 {
+    margin: 0;
+    font-size: var(--step-3);
+  }
+
+  .blog-empty .lede {
+    margin: 0;
+  }
+
+  .blog-empty__actions {
+    margin-top: var(--space-2);
+    --cluster-space: var(--space-6);
+  }
+
+  @media (max-width: 52rem) {
+    .blog-page__header > *,
+    .blog-page__header p:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

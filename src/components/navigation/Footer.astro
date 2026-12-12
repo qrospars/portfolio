@@ -10,10 +10,11 @@ import { withBase } from '@/lib/urls';
     </div>
     <div class="site-footer__bottom">
       <span class="eyebrow">© {new Date().getFullYear()} Quentin Rospars</span>
-      <nav aria-label="Social links">
+      <nav aria-label="Footer links">
         <a href="https://www.linkedin.com/in/quentin-rospars-a073b6150/" rel="noreferrer" target="_blank">LinkedIn</a>
         <a href="https://www.instagram.com/quentin_rsprs/" rel="noreferrer" target="_blank">Instagram</a>
         <a href="https://github.com/qrospars" rel="noreferrer" target="_blank">GitHub</a>
+        <a href={withBase('/blog/')}>Blog</a>
         <a href={withBase('/')}>Top ↑</a>
       </nav>
     </div>

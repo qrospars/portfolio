@@ -2,10 +2,29 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import WorkIndex from '@/components/work/WorkIndex.astro';
+import BlogPostCard from '@/components/blog/BlogPostCard.astro';
+import type { BlogPostSummary } from '@/lib/blog';
 import { getWorkIndex } from '@/lib/work';
 import sampleImage from '@/assets/work/my-universe/album-cover-concept.png';
 
 const work = (await getWorkIndex()).slice(0, 2);
+const sampleBlogPost: BlogPostSummary = {
+  id: 'example-essay',
+  slug: 'example-essay',
+  href: '/blog/',
+  title: 'Example editorial post row',
+  seoTitle: 'Example editorial post row',
+  description: 'A calm chronological row pairing publication date, reading time, discipline context, and optional media.',
+  publishedAt: new Date('2026-04-01T00:00:00Z'),
+  disciplines: ['productUx', 'generativeArt'],
+  disciplineLabels: ['Product & UX', 'Generative art'],
+  tags: ['systems', 'craft'],
+  cover: sampleImage,
+  coverAlt: 'Red abstract album cover with a thin white geometric form',
+  readingTimeMinutes: 4,
+  readingTimeLabel: '4 min read',
+  draft: false,
+};
 const colors = [
   ['Paper', 'paper'],
   ['Paper deep', 'paper-deep'],
@@ -142,6 +161,18 @@ const colors = [
       </div>
     </div>
   </section>
+
+  <section id="blog-pattern" class="section section--compact" aria-labelledby="blog-pattern-title">
+    <div class="container container--wide stack">
+      <div>
+        <p class="eyebrow">08 — Blog pattern</p>
+        <h2 id="blog-pattern-title">Editorial post row</h2>
+      </div>
+      <div class="styleguide-blog-list">
+        <BlogPostCard post={sampleBlogPost} headingLevel="h3" />
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
@@ -166,6 +197,7 @@ const colors = [
   .type-body { max-width: 50ch; margin: 0; font-size: var(--step-1); }
   .section--dark .button--filled { border-color: var(--color-paper); background: var(--color-paper); color: var(--color-ink); }
   .styleguide-work { --stack-space: var(--space-8); }
+  .styleguide-blog-list { border-top: 1px solid var(--border-default); }
   .media-example { align-items: center; }
   .media-example__copy { grid-column: 1 / span 5; }
   .media-example__figure { grid-column: 7 / -1; margin: 0; }

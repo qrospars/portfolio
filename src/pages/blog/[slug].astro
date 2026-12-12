@@ -1,0 +1,32 @@
+---
+import { render } from 'astro:content';
+import BlogPostLayout from '@/components/blog/BlogPostLayout.astro';
+import {
+  getAdjacentBlogPosts,
+  getPublishedBlogEntries,
+  toBlogPostSummary,
+  type BlogEntry,
+} from '@/lib/blog';
+
+export async function getStaticPaths() {
+  const entries = await getPublishedBlogEntries();
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: BlogEntry;
+}
+
+const { entry } = Astro.props;
+const posts = (await getPublishedBlogEntries()).map(toBlogPostSummary);
+const post = toBlogPostSummary(entry);
+const { newer, older } = getAdjacentBlogPosts(posts, post.id);
+const { Content } = await render(entry);
+---
+
+<BlogPostLayout post={post} newer={newer} older={older}>
+  <Content />
+</BlogPostLayout>
