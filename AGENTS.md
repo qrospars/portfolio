@@ -37,21 +37,24 @@ Use npm; `package-lock.json` is authoritative. Node 22.12 or newer is required.
 src/
   assets/                    Active local images processed by Astro
   components/
+    blog/                    Blog post card and article layout
     navigation/              Header and footer
     signature/               Rivers hero and interactive Path timeline
     work/                    Work index, previews, case-study and series layouts
   config/
     disciplines.ts           Stable discipline IDs, labels, and order
     features.ts              Publication feature flags
+    seo.ts                   Site-wide SEO, GSC/GA4 env config, and JSON-LD builders
   content/
+    blog/*.mdx               SEO-ready blog posts
     case-studies/*.mdx       Long-form project narratives
     series/*.mdx             Lightweight grouped visual-work introductions
     pieces/*.json            Individual visual pieces belonging to a series
     milestones/*.json        Verified dated Path entries
   content.config.ts          Validation schemas and collection references
   layouts/BaseLayout.astro   Metadata, fonts, navigation, transitions, reveal setup
-  lib/                       Work normalization, URLs, rivers, timeline geometry
-  pages/                     Static routes, including unlisted `/styleguide/`
+  lib/                       Blog, work normalization, URLs, rivers, timeline geometry
+  pages/                     Static routes, including `/blog/`, `/rss.xml`, and unlisted `/styleguide/`
   styles/                    Global foundations and design tokens
 public/
   media/                     Video that must be served unchanged
@@ -88,7 +91,8 @@ Discipline IDs are stable content keys. Add or rename them centrally in `src/con
 2. Put the image in `src/assets/work/<series>/`; use `public/media/` only for unchanged video delivery.
 3. Add one validated JSON record in `src/content/pieces/` with a required series reference and meaningful alt text.
 4. Preserve the owner's description exactly. `featured: true` may expose the piece on the homepage and deep-link to its series anchor.
-5. Verify the series route at mobile and desktop widths.
+5. Update the piece and milestone count/order assertions in `src/content.schemas.test.ts` when adding a published piece and linked milestone.
+6. Verify the series route at mobile and desktop widths.
 
 ### Add a Path event
 
@@ -96,7 +100,7 @@ Discipline IDs are stable content keys. Add or rename them centrally in `src/con
 2. Choose a primary discipline already attached to the referenced work; other disciplines become visual echoes.
 3. Use `order` to sequence events sharing a year without inventing a month.
 4. Use standalone title/summary records only for owner-verified events that do not belong to published work.
-5. Add a linked milestone whenever a dated work is published so the Path remains complete. Validate desktop scrubbing, keyboard focus, the vertical touch/reduced-motion layout, and the no-JavaScript fallback.
+5. Add a linked milestone whenever a dated work is published so the Path remains complete. Validate desktop scrubbing, keyboard focus, the vertical touch/reduced-motion layout, and the no-JavaScript fallback, and regenerate `timeline-mobile.png` (`npx playwright test tests/e2e/timeline.visual.spec.ts --project=mobile --update-snapshots`) when the Path height changes.
 
 ## Design-system rules
 
@@ -118,7 +122,7 @@ Discipline IDs are stable content keys. Add or rename them centrally in `src/con
 - The homepage must not render unverified counts, “Not one box,” or new career narrative. Path records must resolve from verified work or verified standalone milestone copy.
 - Work index previews are enhancement: desktop hover/focus swaps the sticky preview; mobile includes media inline.
 - `/work/` is the project-first archive; the homepage Path is the chronological interdisciplinary lens. Do not make both sections compete with the same nearby CTA.
-- Primary navigation uses Home, Work, About, and Contact. Contact is the base-safe `/contact/` route and uses direct email plus existing social links; do not add a form without an owner-approved service and policy.
+- Primary navigation uses Home, Work, Blog, About, and Contact. Contact is the base-safe `/contact/` route and uses direct email plus existing social links; do not add a form without an owner-approved service and policy. `Header.astro` defers closing the mobile menu with `requestAnimationFrame` on link click so WebKit/`ClientRouter` completes navigation before `<nav>` hides.
 - `ProjectImage` automatically constrains portrait body media. Do not override it per project; import the image normally so every current and future case study receives the same readable treatment.
 - Series piece IDs are public deep-link anchors. Treat IDs and route slugs as stable URLs.
 - `archive/legacy-media/` is reference-only. Moving an asset back into runtime requires validation, optimization, and a real content reference.
@@ -146,10 +150,11 @@ npm run test:lighthouse
 - `npm run test:e2e`: starts Astro and covers Chromium, WebKit, Firefox, and a representative mobile device.
 - `npm run test:e2e:update`: intentionally regenerates committed visual baselines after approved visual changes.
 - `npm run test:lighthouse`: enforces 90+ category scores, LCP ≤2.5 s, and CLS ≤0.1 against a production build.
+- When running `astro check` or `astro build` in a restricted sandbox where Astro cannot write to `AppData\Roaming\astro\Config`, set `ASTRO_TELEMETRY_DISABLED=1`.
 
-Do not deploy, push, or update visual snapshots without clear authorization. The GitHub Actions workflow deploys only from `master` after validation and browser-test jobs pass.
+Do not deploy, push, or update visual snapshots without clear authorization. However, whenever a feature or change is fully integrated, verified, and ready to ship, proactively propose pushing to `master` and ask for confirmation rather than waiting unprompted. The GitHub Actions workflow (`.github/workflows/deploy.yml`) deploys only from `master` after both `validate` and `browser-tests` jobs pass; if GitHub Pages does not update after pushing, check `gh run list` / `gh run view` for `browser-tests` failures.
 
-Do not remove `.astro/` while `npm run dev` is running. The homepage’s two selected works are a release invariant, validated in `src/lib/work.ts`; a missing or extra featured record must fail loudly rather than render an empty section.
+Do not remove `.astro/` while `npm run dev` is running. However, after adding a new `src/content/blog/*.mdx` route while the dev server was already running, stop the server and run `npm run dev:reset` so `getStaticPaths()` picks up the new slug. The homepage’s two selected works are a release invariant, validated in `src/lib/work.ts`; a missing or extra featured record must fail loudly rather than render an empty section.
 
 ## Positioning hierarchy
 
@@ -164,3 +169,4 @@ Portfolio framing follows a fixed hierarchy: people first, commercial outcomes s
 - Confirm every published Path reference resolves, its primary discipline belongs to the work, and only one desktop event card is visible at a time.
 - Ensure `/styleguide/` is no-index and absent from the sitemap.
 - Review `git diff --check`, `git diff`, and `git status`; preserve unrelated work and never commit generated `dist/`, `.astro/`, reports, or `node_modules/`.
+- When the integrated feature or fix passes all checks and is ready on `master`, propose pushing to `origin/master` and wait for user approval before running `git push`.
