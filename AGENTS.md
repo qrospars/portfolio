@@ -22,7 +22,7 @@ The production target is GitHub Pages at `https://qrospars.github.io/portfolio/`
 
 ## Technology
 
-- Astro 6, static output, strict TypeScript, MDX, Astro content collections, Astro Fonts, and Astro ClientRouter.
+- Astro 7, static output, strict TypeScript, MDX, Astro content collections, Astro Fonts, and Astro ClientRouter.
 - Custom CSS with primitive and semantic tokens. No Tailwind, CSS-in-JS, Bootstrap, or inline styling.
 - Astro image processing for repository-owned images. Only media that cannot enter the image pipeline belongs in `public/`.
 - Framework-independent Canvas 2D for the rivers hero.

@@ -1,6 +1,6 @@
 # Quentin Rospars — Portfolio
 
-Static multidisciplinary portfolio built with Astro 6, strict TypeScript, validated MDX/JSON content collections, responsive local media, and a custom Canvas 2D generative hero.
+Static multidisciplinary portfolio built with Astro 7, strict TypeScript, validated MDX/JSON content collections, responsive local media, and a custom Canvas 2D generative hero.
 
 ## Local development
 
